@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUF Tax Dashboard - FinTax</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --bg: #060B18;
+            --bg-card: rgba(12, 20, 40, 0.65);
+            --bg-glass: rgba(15, 23, 45, 0.4);
+            --primary: #6366F1;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --cyan: #22D3EE;
+            --rose: #F43F5E;
+            --amber: #F59E0B;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --border: rgba(99, 102, 241, 0.15);
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(6, 11, 24, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0; left: 0;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .brand {
+            padding: 0 24px 32px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            padding: 12px 18px;
+            border-radius: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+        }
+
+        .user-profile {
+            margin-top: auto;
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold;
+        }
+
+        .content-view {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .content-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 32px 40px;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+
+        .hamburger:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .page-title h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        .page-title p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .regime-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50px;
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .regime-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .regime-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: white;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding: 24px; }
+            .sidebar.mobile-open { transform: translateX(0); }
+        }
+
+        /* Cards */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(24px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content:''; position:absolute; top:-50px; right:-50px;
+            width:150px; height:150px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent 70%);
+            pointer-events: none;
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 16px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px 14px 40px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--cyan);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+        }
+
+        .form-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .info-tooltip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: var(--border);
+            color: var(--muted);
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: help;
+            margin-left: 8px;
+            position: relative;
+        }
+
+        .info-tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px;
+            background: #0f172d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            width: 200px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            z-index: 10;
+            line-height: 1.4;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+
+        /* Button */
+        .calc-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: white;
+            border: none;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .calc-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            box-shadow: none !important;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--cyan) !important;
+            color: var(--text) !important;
+            background: rgba(34, 211, 238, 0.1) !important;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2) !important;
+        }
+
+        /* Summary Section */
+        .summary-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.05));
+            border: 1px solid var(--border);
+        }
+
+        .tax-liability {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tax-amount {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            margin: 10px 0;
+        }
+
+        .tax-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .breakdown-label {
+            color: var(--muted);
+        }
+
+        .breakdown-val {
+            font-weight: 600;
+        }
+
+        .breakdown-val.negative { color: var(--secondary); }
+        .breakdown-val.positive { color: var(--rose); }
+
+        .chart-wrapper {
+            position: relative;
+            height: 240px;
+            width: 100%;
+        }
+
+        .chart-container {
+            margin-top: 24px;
+            border-top: 1px dashed var(--border);
+            padding-top: 32px;
+        }
+
+        /* Settings Toggle Switch Custom CSS */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255,255,255,0.1);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid var(--border);
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); border-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .settings-nav-item {
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .settings-nav-item:hover, .settings-nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+        }
+
+        .settings-section-card {
+            margin-bottom: 32px;
+            scroll-margin-top: 100px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; color: black; }
+            .sidebar, .hamburger, .regime-toggle, .calc-btn, .chart-container { display: none !important; }
+            .main-content { margin: 0; padding: 0; }
+            .glass-card { background: none; border: 1px solid #ccc; box-shadow: none; color: black; }
+            .tax-amount { background: none; -webkit-text-fill-color: black; }
+            .breakdown-label, .form-label { color: #555; }
+            .currency-symbol { color: #555; }
+            input { border: transparent; background: transparent; color: black; font-weight: bold; width: auto; pointer-events: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span>Fin<span style="color:var(--cyan)">Tax</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-item" data-target="view-dashboard">📊 Dashboard</a>
+            <a href="#" class="nav-item" data-target="view-incomes">🧾 HUF Assets</a>
+            <a href="#" class="nav-item" data-target="view-deductions">📉 Deductions</a>
+            <a href="#" class="nav-item" data-target="view-itr">📄 ITR Forms</a>
+            <a href="#" class="nav-item" data-target="view-returns">🔄 Returns</a>
+            <a href="#" class="nav-item" data-target="view-gst">🧾 GST Central</a>
+            <a href="#" class="nav-item active" data-target="view-invest">📈 Invest</a>
+            <a href="#" class="nav-item" data-target="view-settings">⚙️ Settings</a>
+            <a href="#" class="nav-item" data-target="view-history">🕒 History</a>
+            <a href="#" class="nav-item" onclick="logout()" style="margin-top: 20px; color: var(--rose);">🚪 Log Out</a>
+        </div>
+        <div class="user-profile">
+            <div class="avatar" id="profile-avatar">MF</div>
+            <div>
+                <div style="font-weight:600;font-size:0.9rem;" id="profile-name">Mehta Family HUF</div>
+                <div style="color:var(--muted);font-size:0.75rem;" id="profile-pan">PAN: CXYPH9876G</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="main-content">
+        <div class="header">
+            <div style="display:flex;align-items:center;gap:20px;">
+                <button class="hamburger" id="hamburger">☰</button>
+            </div>
+            <div class="regime-toggle">
+                <button class="regime-btn active" id="btn-new-regime">New Regime</button>
+                <button class="regime-btn" id="btn-old-regime">Old Regime</button>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="content-view">
+            <div class="dashboard-grid">
+                <!-- INPUT SECTION -->
+            <div class="glass-card" data-tilt data-tilt-max="2" data-tilt-speed="400">
+                <div class="card-header">
+                    <h2>💰 HUF Income Details</h2>
+                </div>
+                
+                <div class="form-group" style="display:none;">
+                    <label class="form-label">Gross Salary Income</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" class="form-input tax-input" id="in-salary" placeholder="0" value="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Income from House Property</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" class="form-input tax-input" id="in-property" value="0" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Income from Other Sources (Interest, etc.)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" class="form-input tax-input" id="in-other" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="card-header" style="margin-top:40px;">
+                    <h2>📉 Deductions (Section 80) <span class="info-tooltip" data-tip="The New Tax Regime offers lower tax rates but removes most deductions like 80C and 80D to simplify the system.">?</span></h2>
+                    <p style="color:var(--muted);font-size:0.8rem;margin-top:4px;transition: 0.3s;" id="deduction-msg">Deductions are not applicable under the New Tax Regime</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">80C (PPF, ELSS, Insurance) - Max 1.5L</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" class="form-input tax-input ded-input" id="in-80c" placeholder="0" disabled value="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">80D (Health Insurance for Members)</label>
+                    <div class="input-wrapper">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" class="form-input tax-input ded-input" id="in-80d" placeholder="0" disabled value="0">
+                    </div>
+                </div>
+
+                <div class="form-group" style="display: none;">
+                    <input type="checkbox" id="is-salaried" style="accent-color: var(--primary); width:16px;height:16px;vertical-align:middle;">
+                    <label for="is-salaried">Claim Standard Deduction</label>
+                </div>
+
+                <button id="btn-calc" class="calc-btn">
+                    <span>✨</span> Calculate HUF Tax
+                </button>
+            </div>
+
+            <!-- RESULT SECTION -->
+            <div class="glass-card summary-card" data-tilt data-tilt-max="1" data-tilt-speed="400">
+                <div class="tax-liability" id="result-overview">
+                    <p style="color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;">Total Tax Liability</p>
+                    <div class="tax-amount" id="out-tax">₹0</div>
+                    <p style="color:var(--secondary);font-size:0.9rem;font-weight:500;" id="out-regime-suggestion">Enter your details to see the best regime.</p>
+                </div>
+
+                <div class="tax-breakdown">
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Gross Total Income</span>
+                        <span class="breakdown-val" id="out-gti">₹0</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Chapter VI-A Deductions</span>
+                        <span class="breakdown-val negative" id="out-deductions">- ₹0</span>
+                    </div>
+                    <div class="breakdown-row" style="border-top:1px dashed var(--border);padding-top:16px;">
+                        <span class="breakdown-label" style="color:var(--text);font-weight:600;">Net Taxable Income</span>
+                        <span class="breakdown-val" id="out-net" style="font-weight:700;color:var(--cyan);">₹0</span>
+                    </div>
+                    <div class="breakdown-row" style="margin-top:8px;">
+                        <span class="breakdown-label">Tax on Income</span>
+                        <span class="breakdown-val" id="out-tax-raw">₹0</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Rebate u/s 87A</span>
+                        <span class="breakdown-val negative" id="out-rebate">- ₹0</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Health & Education Cess (4%)</span>
+                        <span class="breakdown-val positive" id="out-cess">+ ₹0</span>
+                    </div>
+                </div>
+
+                <!-- BAR GRAPH CONTAINER -->
+                <div class="chart-container">
+                    <div class="chart-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <button class="calc-btn btn-outline" onclick="downloadReport()" id="btn-download" style="margin-top: 24px;">
+                    <span>📄</span> Download Tax Statement
+                </button>
+            </div>
+        </div>
+        </div>
+
+        <div id="view-incomes" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🧾 HUF Assets & Income</h2></div>
+            <div class="dashboard-grid">
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">🏚️ Rent from Property</div>
+                    <div class="tax-amount" style="font-size:2.5rem; margin-top:10px;">₹ 4,50,000</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Properties in Mumbai & Pune.</p>
+                </div>
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">📈 Capital Gains (Stocks/MF)</div>
+                    <div class="tax-amount" style="font-size:2.5rem; margin-top:10px;">₹ 2,10,000</div>
+                    <p style="color:var(--muted); font-size:0.9rem;">Short-term: ₹60,000 | Long-term: ₹1,50,000</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-deductions" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>📉 Tax Deductions & Exemptions</h2></div>
+            <div class="dashboard-grid">
+                <div class="glass-card" style="border-left: 4px solid var(--primary);" data-tilt data-tilt-max="1">
+                    <div class="card-header">Section 80C</div>
+                    <p style="color:var(--text); font-weight:600; font-size:1.5rem;">₹ 1,50,000</p>
+                    <p style="color:var(--muted); font-size:0.85rem; margin-top:8px;">HUF can claim 80C for life insurance of members, PPF etc.</p>
+                </div>
+                <div class="glass-card" style="border-left: 4px solid var(--cyan);" data-tilt data-tilt-max="1">
+                    <div class="card-header">Section 80D</div>
+                    <p style="color:var(--text); font-weight:600; font-size:1.5rem;">₹ 25,000</p>
+                    <p style="color:var(--muted); font-size:0.85rem; margin-top:8px;">Health Insurance for family members.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-itr" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>📄 File Your HUF ITR</h2></div>
+            <div class="dashboard-grid">
+                <div class="glass-card" style="position:relative;" data-tilt data-tilt-max="1">
+                    <div style="position:absolute; top:20px; right:20px; background:var(--primary); color:white; padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:bold;">COMMON</div>
+                    <div class="card-header">ITR - 2</div>
+                    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">For HUFs not having income from business or profession.</p>
+                    <button class="calc-btn">Start Filing ITR-2 ➔</button>
+                </div>
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">ITR - 3</div>
+                    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">For HUFs having income from business or profession.</p>
+                    <button class="calc-btn btn-outline">Select ITR-3</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-returns" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🔄 Returns History</h2></div>
+            <div class="glass-card">
+                <p style="color:var(--muted)">Syncing with Income Tax Portal...</p>
+            </div>
+        </div>
+
+        <div id="view-gst" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🧾 GST Central</h2></div>
+            <div class="dashboard-grid">
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">GST Return Filing</div>
+                    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">Manage HUF business GST returns.</p>
+                    <button class="calc-btn">File GSTR-1 ➔</button>
+                </div>
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">Quick GST Calculator</div>
+                    <div class="form-group">
+                        <label class="form-label">Base Amount</label>
+                        <div class="input-wrapper"><span class="currency-symbol">₹</span><input type="number" class="form-input" id="gst-amount" placeholder="1000"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">GST Rate (%)</label>
+                        <select class="form-input" id="gst-rate" style="padding-left:16px;">
+                            <option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Transaction Type</label>
+                        <select class="form-input" id="gst-type" style="padding-left:16px;">
+                            <option value="intra">Intra-State</option><option value="inter">Inter-State</option>
+                        </select>
+                    </div>
+                    <button class="calc-btn" id="btn-calc-gst">Calculate GST</button>
+                    <div id="gst-result" style="display:none; margin-top: 20px; padding: 16px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; border: 1px dashed var(--border);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted); font-size:0.85rem;">GST Amount</span><strong style="color:var(--rose);" id="gst-out-amt">₹0</strong></div>
+                        <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; margin-top:4px;"><span style="color:var(--text); font-weight:600;">Total Invoice</span><strong style="color:var(--cyan); font-size:1.1rem;" id="gst-out-total">₹0</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-invest" class="content-view active">
+            <div class="page-title" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
+                <h2>📈 Trading & Equities</h2>
+                <div style="background:rgba(16,185,129,0.1); padding:8px 16px; border-radius:12px; border:1px solid rgba(16,185,129,0.2);">
+                    <span style="color:var(--muted); font-size:0.8rem; font-weight:600; text-transform:uppercase;">Wallet Balance:</span>
+                    <span style="color:var(--secondary); font-weight:800; font-size:1.1rem; margin-left:8px;" id="wallet-balance-display">₹10,00,000</span>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Portfolio Metrics -->
+                <div class="glass-card" style="grid-column: 1 / span 4;">
+                    <p style="color:var(--muted); font-size:0.8rem; font-weight:600; text-transform:uppercase;">Portfolio Value</p>
+                    <h2 style="font-size:2.5rem; margin:12px 0;" id="total-portfolio-value">₹ 0</h2>
+                    <div style="display:flex; gap:20px;">
+                        <div><p style="color:var(--muted); font-size:0.75rem;">Total Profit</p><h3 style="color:var(--secondary);" id="total-profit">₹0 (0%)</h3></div>
+                    </div>
+                    <button class="calc-btn" style="margin-top:24px; width:auto; padding:12px 24px;" onclick="addFunds()">💰 Deposit ₹10,000</button>
+                </div>
+
+                <!-- Live Chart -->
+                <div class="glass-card" style="grid-column: 5 / -1; display:flex; flex-direction:column;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <span style="font-weight:700; color:var(--text);" id="chart-asset-name">Market Overview</span>
+                    </div>
+                    <div style="flex-grow:1; min-height:180px; position:relative;"><canvas id="marketChart"></canvas></div>
+                </div>
+
+                <!-- Market Table -->
+                <div class="glass-card" style="grid-column: 1 / -1;">
+                    <div class="card-header">💎 Top Assets</div>
+                    <div style="width:100%; overflow-x:auto;">
+                        <table style="width:100%; min-width:600px; border-collapse:collapse; text-align:left;">
+                            <thead>
+                                <tr style="border-bottom:1px solid var(--border); color:var(--muted); font-size:0.85rem;">
+                                    <th style="padding:12px 8px;">Asset</th><th style="padding:12px 8px;">Price</th><th style="padding:12px 8px;">Holdings</th><th style="padding:12px 8px; text-align:right;">Trade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="market-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-settings" class="content-view">
+            <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+                <!-- Settings Sidebar -->
+                <div style="flex: 0 0 240px; position: sticky; top: 20px; z-index: 10;">
+                    <div class="glass-card" style="padding: 16px;">
+                        <span style="font-weight: 800; display: block; margin-bottom: 16px; color: var(--cyan); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Preferences</span>
+                        <div class="settings-nav">
+                            <div class="settings-nav-item active" onclick="scrollToSetting('set-profile')">👤 Profile</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-tax')">⚖️ Tax Preferences</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-security')">🔒 Security</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-notif')">🔔 Notifications</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-account')">💳 Account</div>
+                        </div>
+                        <button class="calc-btn" style="margin-top: 24px; font-size: 0.9rem;" onclick="saveAllSettings()" id="btn-save-settings">💾 Save All Changes</button>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="glass-card settings-section-card" id="set-profile">
+                        <div class="card-header">HUF Profile & Identity</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                            <div><label class="form-label">HUF Name</label><input type="text" class="ded-input" id="set-full-name" placeholder="Mehta Family HUF"></div>
+                            <div><label class="form-label">PAN Number</label><input type="text" class="ded-input" id="set-pan-display" disabled style="opacity: 0.6;"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card settings-section-card" id="set-tax">
+                        <div class="card-header">Tax Preferences</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>Default Regime (Old vs New)</span>
+                                <label class="switch"><input type="checkbox" id="set-default-regime"><span class="slider"></span></label>
+                            </div>
+                            <div>
+                                <label class="form-label">Preferred Financial Year</label>
+                                <select class="ded-input" id="set-financial-year" style="background:rgba(255,255,255,0.05); color:white; border:1px solid var(--border);">
+                                    <option value="2024-25">FY 2024-25</option><option value="2023-24">FY 2023-24</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card settings-section-card" id="set-security">
+                        <div class="card-header">Security</div>
+                        <button class="calc-btn btn-outline" style="width: auto;">Enable 2FA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-history" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🕒 Calculation History</h2></div>
+            <div id="history-container" style="display: flex; flex-direction: column; gap: 20px;">
+                <p style="color:var(--muted)">No history found yet.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        gsap.fromTo(".glass-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: "power3.out" });
+
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const hamburger = document.getElementById('hamburger');
+
+        hamburger.addEventListener('click', () => {
+            if(window.innerWidth > 1024) { sidebar.classList.toggle('collapsed'); mainContent.classList.toggle('expanded'); }
+            else { sidebar.classList.toggle('mobile-open'); }
+        });
+
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.content-view');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = item.getAttribute('data-target');
+                if(!targetId) return;
+                navItems.forEach(nav => nav.classList.remove('active')); item.classList.add('active');
+                views.forEach(v => { v.classList.remove('active'); if (v.id === targetId) { v.classList.add('active'); } });
+                gsap.fromTo(`#${targetId} .glass-card`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 });
+                if (targetId === 'view-history') fetchHistory();
+                if (targetId === 'view-settings') loadSettings();
+            });
+        });
+
+        const settingsFields = ['full_name', 'default_regime', 'financial_year', 'theme'];
+
+        async function loadSettings() {
+            const userStr = localStorage.getItem('fintax_user'); if(!userStr) return; const user = JSON.parse(userStr);
+            try {
+                const res = await fetch(`/api/settings?pan=${user.pan}`); const data = await res.json();
+                if(data.success) {
+                    const s = data.data; document.getElementById('set-full-name').value = s.full_name || '';
+                    document.getElementById('set-pan-display').value = user.pan;
+                    settingsFields.forEach(field => {
+                        const el = document.getElementById(`set-${field.replace(/_/g, '-')}`); if(!el) return;
+                        if(el.type === 'checkbox') el.checked = field === 'default_regime' ? s[field] === 'NEW' : !!s[field];
+                        else el.value = s[field];
+                    });
+                }
+            } catch(e) {}
+        }
+
+        async function saveAllSettings() {
+            const userStr = localStorage.getItem('fintax_user'); if(!userStr) return; const user = JSON.parse(userStr);
+            const btn = document.getElementById('btn-save-settings'); const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Saving...'; btn.disabled = true;
+            const settingsMap = {};
+            settingsFields.forEach(field => {
+                const el = document.getElementById(`set-${field.replace(/_/g, '-')}`); if(!el) return;
+                if(el.type === 'checkbox') settingsMap[field] = field === 'default_regime' ? (el.checked ? 'NEW' : 'OLD') : (el.checked ? 1 : 0);
+                else settingsMap[field] = el.value;
+            });
+            try {
+                const res = await fetch('/api/settings/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pan: user.pan, settings: settingsMap }) });
+                const data = await res.json();
+                if(data.success) { btn.innerHTML = '✅ Saved'; setTimeout(() => { btn.innerHTML = originalText; btn.disabled = false; }, 2000); }
+            } catch(e) { btn.disabled = false; }
+        }
+
+        async function fetchHistory() {
+            const userDataStr = localStorage.getItem('fintax_user'); if(!userDataStr) return;
+            try {
+                const user = JSON.parse(userDataStr); const res = await fetch(`/api/tax-history?pan=${user.pan}`);
+                const data = await res.json(); if(data.success) renderHistory(data.data);
+            } catch(e) {}
+        }
+
+        function renderHistory(records) {
+            const container = document.getElementById('history-container');
+            if(!records || records.length === 0) { container.innerHTML = '<p style="color:var(--muted)">No history found.</p>'; return; }
+            container.innerHTML = records.map(r => `
+                <div class="glass-card" style="padding: 24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><div style="color:var(--muted); font-size:0.8rem;">${r.created_at}</div><div style="font-size:1.15rem; font-weight:700;">FY ${r.financial_year} • ${r.regime}</div></div>
+                        <div style="font-size:1.7rem; font-weight:800; color:var(--cyan);">${formatInr(r.total_tax)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let currentRegime = 'NEW';
+        const btnNew = document.getElementById('btn-new-regime'); const btnOld = document.getElementById('btn-old-regime');
+        const dedInputs = document.querySelectorAll('.ded-input');
+
+        function updateDeductionsUI() {
+            dedInputs.forEach(input => input.disabled = currentRegime === 'NEW');
+            document.getElementById('deduction-msg').textContent = currentRegime === 'NEW' ? "Deductions are not applicable under the New Tax Regime" : "You can claim deductions under Old Tax Regime";
+        }
+
+        btnNew.addEventListener('click', () => { currentRegime = 'NEW'; btnNew.classList.add('active'); btnOld.classList.remove('active'); updateDeductionsUI(); });
+        btnOld.addEventListener('click', () => { currentRegime = 'OLD'; btnOld.classList.add('active'); btnNew.classList.remove('active'); updateDeductionsUI(); });
+
+        const ctx = document.getElementById('barChart').getContext('2d');
+        let barChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: ['Income', 'Deductions', 'Taxable', 'Tax'], datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#6366F1', '#10B981', '#22D3EE', '#F43F5E'], borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        const investAssets = [
+            { id: 'RELIANCE', name: 'Reliance Industries', price: 2985.40, change: '+1.2%', history: [2800, 2850, 2910, 2890, 2950, 2985] },
+            { id: 'HDFCBANK', name: 'HDFC Bank', price: 1432.10, change: '-0.8%', history: [1500, 1480, 1470, 1440, 1435, 1432] },
+            { id: 'TCS', name: 'TCS', price: 4120.55, change: '+0.4%', history: [4050, 4080, 4060, 4100, 4110, 4120] }
+        ];
+        let investState = { walletBalance: 1000000, holdings: {} };
+        const savedInvest = localStorage.getItem('fintax_invest'); if(savedInvest) investState = JSON.parse(savedInvest);
+
+        const mctx = document.getElementById('marketChart').getContext('2d');
+        let marketChart = new Chart(mctx, {
+            type: 'line',
+            data: { labels: ['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'], datasets: [{ data: [0, 0, 0, 0, 0, 0], borderColor: '#22D3EE', tension: 0.4, fill: true }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        function saveInvest() { localStorage.setItem('fintax_invest', JSON.stringify(investState)); }
+        function renderMarkets() {
+            const tbody = document.getElementById('market-table-body');
+            tbody.innerHTML = investAssets.map(asset => {
+                const owned = investState.holdings[asset.id] || 0;
+                return `<tr><td style="padding:16px 8px;">${asset.name}</td><td style="padding:16px 8px;">${formatInr(asset.price)}</td><td style="padding:16px 8px;">${owned} Shares</td><td style="padding:16px 8px; text-align:right;"><button class="calc-btn btn-outline" style="width:auto; padding:6px 12px;" onclick="buyStock('${asset.id}')">Buy</button></td></tr>`;
+            }).join('');
+            document.getElementById('wallet-balance-display').textContent = formatInr(investState.walletBalance);
+        }
+
+        window.buyStock = function(id) { 
+            const asset = investAssets.find(a => a.id === id); 
+            if(investState.walletBalance >= asset.price) { investState.walletBalance -= asset.price; investState.holdings[id] = (investState.holdings[id] || 0) + 1; saveInvest(); renderMarkets(); }
+        };
+        window.addFunds = function() { investState.walletBalance += 10000; saveInvest(); renderMarkets(); };
+        function formatInr(val) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Math.round(val)); }
+
+        async function calculateTax() {
+            const gti = (parseFloat(document.getElementById('in-property').value) || 0) + (parseFloat(document.getElementById('in-other').value) || 0);
+            const deductions = { c: parseFloat(document.getElementById('in-80c').value) || 0, d: parseFloat(document.getElementById('in-80d').value) || 0 };
+            const userDataStr = localStorage.getItem('fintax_user');
+            let pan = null;
+            if(userDataStr) {
+                try { pan = JSON.parse(userDataStr).pan; } catch(e) {}
+            }
+            const payload = { entity_type: 'HUF', regime: currentRegime, income: gti, deductions, pan: pan || null };
+            try {
+                const res = await fetch('/api/calculate-tax', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (data.success) {
+                    const r = data.data; document.getElementById('out-tax').textContent = formatInr(r.total_tax);
+                    document.getElementById('out-gti').textContent = formatInr(r.gti);
+                    document.getElementById('out-deductions').textContent = "- " + formatInr(r.total_ded);
+                    document.getElementById('out-net').textContent = formatInr(r.net_taxable);
+                    barChart.data.datasets[0].data = [r.gti, r.total_ded, r.net_taxable, r.total_tax]; barChart.update();
+                    fetchHistory();
+                }
+            } catch (e) {}
+        }
+
+        async function downloadReport() {
+            const btn = document.getElementById('btn-download');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Saving results...';
+            btn.disabled = true;
+
+            try {
+                await calculateTax();
+                btn.innerHTML = '✅ Saved to History';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    window.print();
+                }, 1000);
+            } catch (e) {
+                btn.innerHTML = '⚠️ Save Failed';
+                btn.disabled = false;
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            }
+        }
+        document.getElementById('btn-calc').addEventListener('click', calculateTax);
+        document.addEventListener("DOMContentLoaded", () => { renderMarkets(); const user = JSON.parse(localStorage.getItem('fintax_user') || '{}'); if(user.pan) { document.getElementById('profile-name').textContent = user.name || 'Mehta Family HUF'; document.getElementById('profile-pan').textContent = 'PAN: ' + user.pan; } });
+        function logout() {
+            localStorage.removeItem('fintax_user');
+            localStorage.removeItem('fintax_invest');
+            window.location.href = 'landing.html';
+        }
+    </script>
+</body>
+</html>

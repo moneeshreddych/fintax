@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Tax Dashboard - FinTax</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --bg: #060B18;
+            --bg-card: rgba(12, 20, 40, 0.65);
+            --primary: #6366F1;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --cyan: #22D3EE;
+            --rose: #F43F5E;
+            --amber: #F59E0B;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --border: rgba(99, 102, 241, 0.15);
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; display: flex; }
+
+        .sidebar { width: var(--sidebar-width); height: 100vh; background: rgba(6, 11, 24, 0.85); backdrop-filter: blur(20px); border-right: 1px solid var(--border); position: fixed; top: 0; left: 0; transition: 0.4s; z-index: 100; padding: 24px 0; display: flex; flex-direction: column; }
+        .sidebar.collapsed { transform: translateX(-100%); }
+        .brand { padding: 0 24px 32px; font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; justify-content: space-between; }
+        .nav-links { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+        .nav-item { padding: 12px 18px; border-radius: 12px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 14px; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: rgba(99, 102, 241, 0.1); color: var(--primary-light); }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--amber), var(--rose)); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .user-profile { margin-top: auto; padding: 24px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+
+        .content-view { display: none; animation: fadeIn 0.4s ease; }
+        .content-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .main-content { flex: 1; margin-left: var(--sidebar-width); padding: 32px 40px; min-height: 100vh; transition: 0.4s; }
+        .main-content.expanded { margin-left: 0; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .hamburger { background: rgba(255,255,255,0.05); border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; width: 40px; height: 40px; border-radius: 10px; transition: 0.3s; }
+        .hamburger:hover { background: rgba(255,255,255,0.1); }
+        .page-title h1 { font-size: 1.8rem; font-weight: 800; }
+        .page-title p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: 1fr; } .sidebar { transform: translateX(-100%); } .main-content { margin-left: 0; padding: 24px; } .sidebar.mobile-open { transform: translateX(0); } }
+
+        .glass-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 32px; backdrop-filter: blur(24px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+        .glass-card::before { content:''; position:absolute; top:-50px; right:-50px; width:150px; height:150px; background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent 70%); pointer-events: none; }
+        .card-header { margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .currency-symbol { position: absolute; left: 16px; color: var(--muted); font-weight: 600; }
+        .form-input { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 14px 40px; color: var(--text); font-family: inherit; font-size: 1rem; font-weight: 500; transition: 0.3s; outline: none; }
+        .form-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15); }
+        select.form-input { padding-left: 16px; }
+
+        .calc-btn { width: 100%; padding: 16px; margin-top: 10px; border-radius: 16px; background: linear-gradient(135deg, var(--primary), var(--cyan)); color: white; border: none; font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 0 30px rgba(99, 102, 241, 0.3); }
+        .calc-btn:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(99, 102, 241, 0.5); }
+        .btn-outline { background: rgba(255, 255, 255, 0.03) !important; border: 1px solid var(--border) !important; color: var(--text) !important; box-shadow: none !important; }
+        .btn-outline:hover { border-color: var(--cyan) !important; color: var(--text) !important; background: rgba(34, 211, 238, 0.1) !important; }
+
+        .summary-card { background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.05)); }
+        .tax-liability { text-align: center; padding: 20px 0 30px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tax-amount { font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--amber), var(--rose)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; margin: 10px 0; }
+        .tax-breakdown { display: flex; flex-direction: column; gap: 16px; }
+        .breakdown-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
+        .breakdown-label { color: var(--muted); }
+        .breakdown-val { font-weight: 600; }
+        .breakdown-val.positive { color: var(--rose); }
+
+        .chart-wrapper { position: relative; height: 240px; width: 100%; }
+        .chart-container { margin-top: 24px; border-top: 1px dashed var(--border); padding-top: 32px; }
+
+        @media print {
+            body { background: white; color: black; }
+            .sidebar, .hamburger, .calc-btn, .chart-container { display: none !important; }
+            .main-content { margin: 0; padding: 0; }
+            .glass-card { background: none; border: 1px solid #ccc; box-shadow: none; color: black; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><span>Fin<span style="color:var(--cyan)">Tax</span></span></div>
+        <div class="nav-links">
+            <a href="#" class="nav-item" data-target="view-dashboard">🏢 Corp Dashboard</a>
+            <a href="#" class="nav-item" data-target="view-docs">📑 Filings & Docs</a>
+            <a href="#" class="nav-item" data-target="view-gst">🧾 GST Central</a>
+            <a href="#" class="nav-item active" data-target="view-invest">📈 Invest</a>
+            <a href="#" class="nav-item" data-target="view-settings">⚙️ Settings</a>
+            <a href="#" class="nav-item" data-target="view-history">🕒 History</a>
+            <a href="#" class="nav-item" onclick="logout()" style="margin-top: 20px; color: var(--rose);">🚪 Log Out</a>
+        </div>
+        <div class="user-profile">
+            <div class="avatar">TC</div>
+            <div>
+                <div style="font-weight:600;font-size:0.9rem;">TechNova Corp</div>
+                <div style="color:var(--muted);font-size:0.75rem;">PAN: AABCT1234E</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="main-content">
+        <div class="header">
+            <div style="display:flex;align-items:center;gap:20px;">
+                <button class="hamburger" id="hamburger">☰</button>
+                <div class="page-title">
+                    <h1>Corporate Tax Simulator</h1>
+                    <p>Domestic Company Final Assessment (AY 2025-26)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-dashboard" class="content-view">
+            <div class="dashboard-grid">
+                <!-- INPUT SECTION -->
+                <div class="glass-card" data-tilt data-tilt-max="1" data-tilt-speed="400">
+                    <div class="card-header">🏢 Corporate Earnings</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Company Turnover Status (Past FY)</label>
+                        <select class="form-input" id="in-turnover">
+                            <option value="25">Turnover &le; ₹400 Crore (25% base rate)</option>
+                            <option value="30">Turnover &gt; ₹400 Crore (30% base rate)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Net Profit (Before Tax)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" class="form-input" id="in-profit" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Disallowed Expenses (Added back)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" class="form-input" id="in-disallowed" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Allowable Deductions (Chapter VI-A, etc.)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" class="form-input" id="in-deductions" placeholder="0">
+                        </div>
+                    </div>
+
+                    <button id="btn-calc" class="calc-btn">
+                        <span>✨</span> Calculate Corporate Tax
+                    </button>
+                </div>
+
+                <!-- RESULT SECTION -->
+                <div class="glass-card summary-card" data-tilt data-tilt-max="1" data-tilt-speed="400">
+                    <div class="tax-liability">
+                        <p style="color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px;">Total Provision for Tax</p>
+                        <div class="tax-amount" id="out-tax">₹0</div>
+                        <p style="color:var(--cyan);font-size:0.9rem;font-weight:500;" id="out-rate-suggestion">Includes Base Tax, Surcharge & Cess.</p>
+                    </div>
+
+                    <div class="tax-breakdown">
+                        <div class="breakdown-row">
+                            <span class="breakdown-label">Net Taxable Income</span>
+                            <span class="breakdown-val" id="out-net">₹0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="breakdown-label">Base Tax</span>
+                            <span class="breakdown-val positive" id="out-base">₹0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="breakdown-label">Surcharge (If > ₹1Cr)</span>
+                            <span class="breakdown-val positive" id="out-surcharge">₹0</span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="breakdown-label">Health & Education Cess (4%)</span>
+                            <span class="breakdown-val positive" id="out-cess">₹0</span>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+                        <button class="calc-btn btn-outline" onclick="downloadReport()" id="btn-download" style="margin-top: 24px;"><span>📄</span> Download Tax Statement</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-docs" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>📑 Filings & Docs</h2></div>
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:15px; margin-bottom:15px;">
+                    <div>
+                        <div style="font-weight:bold; font-size:1.1rem;">Financial Year 2023-24 (ITR-6)</div>
+                        <div style="color:var(--muted); font-size:0.85rem;">Filed on: 25 Oct 2024</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <div style="background:rgba(16, 185, 129, 0.1); color:var(--secondary); padding:6px 16px; border-radius:50px; font-weight:bold; font-size:0.85rem;">Processed</div>
+                        <button class="calc-btn btn-outline" style="margin:0; padding:6px 12px; width:auto; font-size:0.85rem;" onclick="var b=this,o=b.innerHTML;b.innerHTML='⏳ Downloading...';setTimeout(()=>{b.innerHTML='✅ Downloaded ITR-6';setTimeout(()=>{b.innerHTML=o;},2000)},800);">⬇️ Download</button>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-weight:bold; font-size:1.1rem;">Form 3CEB (Transfer Pricing)</div>
+                        <div style="color:var(--muted); font-size:0.85rem;">Filed on: 30 Nov 2024</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <div style="background:rgba(16, 185, 129, 0.1); color:var(--secondary); padding:6px 16px; border-radius:50px; font-weight:bold; font-size:0.85rem;">Audited</div>
+                        <button class="calc-btn btn-outline" style="margin:0; padding:6px 12px; width:auto; font-size:0.85rem;" onclick="var b=this,o=b.innerHTML;b.innerHTML='⏳ Downloading...';setTimeout(()=>{b.innerHTML='✅ Downloaded 3CEB';setTimeout(()=>{b.innerHTML=o;},2000)},800);">⬇️ Download</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="view-gst" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🧾 GST Central</h2></div>
+            <div class="dashboard-grid">
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">GST Return Filing</div>
+                    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">File your corporate GSTR-1, GSTR-3B and GSTR-9 seamlessly through our portal.</p>
+                    <button class="calc-btn" onclick="var b=this,o=b.innerHTML;b.innerHTML='⏳ Connecting to GSTN portal...';setTimeout(()=>{b.innerHTML='✅ Fetching complete. Redirecting...';setTimeout(()=>{b.innerHTML=o;},2000)},1000);">File GSTR-1 ➔</button>
+                    <button class="calc-btn btn-outline" style="margin-top:10px;" onclick="var b=this,o=b.innerHTML;b.innerHTML='⏳ Preparing Utility...';setTimeout(()=>{b.innerHTML='✅ Downloaded Excel Utility';setTimeout(()=>{b.innerHTML=o;},2000)},1000);">Download Excel Utility</button>
+                </div>
+                <div class="glass-card" data-tilt data-tilt-max="1">
+                    <div class="card-header">Verify Vendor GSTIN</div>
+                    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">Search and verify vendor GSTIN details before claiming ITC.</p>
+                    <div class="form-group">
+                        <label class="form-label">Enter GSTIN</label>
+                        <input type="text" class="form-input" id="c-in-gstin-search" placeholder="e.g. 29AAAAA0000A1Z5">
+                    </div>
+                    <button class="calc-btn" onclick="let g=document.getElementById('c-in-gstin-search').value;if(!g){alert('Please enter a GSTIN');return;}var b=this,o=b.innerHTML;b.innerHTML='⏳ Validating...';setTimeout(()=>{b.innerHTML='✅ GSTIN Active';b.style.background='var(--secondary)';setTimeout(()=>{b.innerHTML=o;b.style.background='';},2000)},800);">🔍 Verify Now</button>
+                </div>
+            </div>
+        </div>
+        <div id="view-invest" class="content-view active">
+            <div class="page-title" style="margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
+                <h2>📈 Corporate Portfolio</h2>
+                <div style="background:rgba(16,185,129,0.1); padding:8px 16px; border-radius:12px; border:1px solid rgba(16,185,129,0.2);">
+                    <span style="color:var(--muted); font-size:0.8rem; font-weight:600; text-transform:uppercase;">Company Treasury:</span>
+                    <span style="color:var(--secondary); font-weight:800; font-size:1.1rem; margin-left:8px;" id="wallet-balance-display">₹10,00,000</span>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="glass-card" style="grid-column: 1 / span 4;">
+                    <p style="color:var(--muted); font-size:0.8rem; font-weight:600; text-transform:uppercase;">Market Value</p>
+                    <h2 style="font-size:2.5rem; margin:12px 0;" id="total-portfolio-value">₹ 0</h2>
+                    <button class="calc-btn" style="margin-top:24px; width:auto; padding:12px 24px;" onclick="addFunds()">💰 Add Treasury Funds</button>
+                </div>
+                <div class="glass-card" style="grid-column: 5 / -1; display:flex; flex-direction:column;">
+                    <div style="flex-grow:1; min-height:180px; position:relative;"><canvas id="marketChart"></canvas></div>
+                </div>
+                <div class="glass-card" style="grid-column: 1 / -1;">
+                    <div class="card-header">💎 Corporate Asset Watch</div>
+                    <div style="width:100%; overflow-x:auto;">
+                        <table style="width:100%; min-width:600px; border-collapse:collapse; text-align:left;">
+                            <thead>
+                                <tr style="border-bottom:1px solid var(--border); color:var(--muted); font-size:0.85rem;">
+                                    <th style="padding:12px 8px;">Asset</th><th style="padding:12px 8px;">Price</th><th style="padding:12px 8px;">Holdings</th><th style="padding:12px 8px; text-align:right;">Trade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="market-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-settings" class="content-view">
+            <div style="display: flex; gap: 40px; align-items: flex-start; flex-wrap: wrap;">
+                <div style="flex: 0 0 240px; position: sticky; top: 20px; z-index: 10;">
+                    <div class="glass-card" style="padding: 16px;">
+                        <span style="font-weight: 800; display: block; margin-bottom: 16px; color: var(--cyan); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Corp Preferences</span>
+                        <div class="settings-nav">
+                            <div class="settings-nav-item active" onclick="scrollToSetting('set-profile')">🏢 Company Profile</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-tax')">⚖️ Tax Settings</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-security')">🔒 Security</div>
+                            <div class="settings-nav-item" onclick="scrollToSetting('set-notif')">🔔 Alerts</div>
+                        </div>
+                        <button class="calc-btn" style="margin-top: 24px; font-size: 0.9rem;" onclick="saveAllSettings()" id="btn-save-settings">💾 Save Changes</button>
+                    </div>
+                </div>
+
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="glass-card settings-section-card" id="set-profile">
+                        <div class="card-header">Corporate Identity</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                            <div><label class="form-label">Company Name</label><input type="text" class="ded-input" id="set-full-name" placeholder="TechNova Corp"></div>
+                            <div><label class="form-label">Corporate PAN</label><input type="text" class="ded-input" id="set-pan-display" disabled style="opacity: 0.6;"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card settings-section-card" id="set-tax">
+                        <div class="card-header">Taxation Details</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div><label class="form-label">Default Assessment Year</label><select class="ded-input" id="set-financial-year"><option value="2024-25">2024-25</option></select></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-history" class="content-view">
+            <div class="page-title" style="margin-bottom:24px;"><h2>🕒 Corp Tax History</h2></div>
+            <div id="history-container" style="display: flex; flex-direction: column; gap: 20px;">
+                <p style="color:var(--muted)">No records found.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        gsap.fromTo(".glass-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: "power3.out" });
+
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        document.getElementById('hamburger').addEventListener('click', () => {
+            if(window.innerWidth > 1024) { sidebar.classList.toggle('collapsed'); mainContent.classList.toggle('expanded'); }
+            else { sidebar.classList.toggle('mobile-open'); }
+        });
+
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.content-view');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = item.getAttribute('data-target');
+                if(!targetId) return;
+                navItems.forEach(nav => nav.classList.remove('active')); item.classList.add('active');
+                views.forEach(v => { v.classList.remove('active'); if (v.id === targetId) { v.classList.add('active'); } });
+                gsap.fromTo(`#${targetId} .glass-card`, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1 });
+                if(targetId === 'view-history') fetchHistory();
+                if(targetId === 'view-settings') loadSettings();
+            });
+        });
+
+        // Settings Logic
+        const settingsFields = ['full_name', 'default_regime', 'financial_year', 'theme'];
+        window.scrollToSetting = (id) => { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); };
+        async function loadSettings() {
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}'); if(!user.pan) return;
+            try {
+                const res = await fetch(`/api/settings?pan=${user.pan}`); const data = await res.json();
+                if(data.success) {
+                    const s = data.data; document.getElementById('set-full-name').value = s.full_name || ''; document.getElementById('set-pan-display').value = user.pan;
+                    settingsFields.forEach(field => {
+                        const el = document.getElementById(`set-${field.replace(/_/g, '-')}`); if(!el) return;
+                        if(el.type === 'checkbox') el.checked = field === 'default_regime' ? s[field] === 'NEW' : !!s[field];
+                        else el.value = s[field];
+                    });
+                }
+            } catch(e) {}
+        }
+        async function saveAllSettings() {
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}'); if(!user.pan) return;
+            const btn = document.getElementById('btn-save-settings'); btn.innerHTML = '⏳ Saving...'; btn.disabled = true;
+            const settingsMap = {};
+            settingsFields.forEach(field => {
+                const el = document.getElementById(`set-${field.replace(/_/g, '-')}`); if(!el) return;
+                if(el.type === 'checkbox') settingsMap[field] = field === 'default_regime' ? (el.checked ? 'NEW' : 'OLD') : (el.checked ? 1 : 0);
+                else settingsMap[field] = el.value;
+            });
+            try {
+                const res = await fetch('/api/settings/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pan: user.pan, settings: settingsMap }) });
+                const data = await res.json(); if(data.success) { btn.innerHTML = '✅ Saved'; setTimeout(() => { btn.innerHTML = '💾 Save Changes'; btn.disabled = false; }, 2000); }
+            } catch(e) { btn.disabled = false; }
+        }
+
+        // History Logic
+        async function fetchHistory() {
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}'); if(!user.pan) return;
+            try {
+                const res = await fetch(`/api/tax-history?pan=${user.pan}`); const data = await res.json();
+                if(data.success) renderHistory(data.data);
+            } catch(e) {}
+        }
+        function renderHistory(records) {
+            const container = document.getElementById('history-container');
+            if(!records || records.length === 0) { container.innerHTML = '<p style="color:var(--muted)">No history found.</p>'; return; }
+            container.innerHTML = records.map(r => `
+                <div class="glass-card" style="padding: 24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><div style="color:var(--muted); font-size:0.8rem;">${r.created_at}</div><div style="font-size:1.15rem; font-weight:700;">FY ${r.financial_year}</div></div>
+                        <div style="font-size:1.7rem; font-weight:800; color:var(--rose);">${formatInr(r.total_tax)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Invest Logic
+        const investAssets = [
+            { id: 'RELIANCE', name: 'Reliance Industries', price: 2985.40, change: '+1.2%', history: [2800, 2850, 2910, 2890, 2950, 2985] },
+            { id: 'HDFCBANK', name: 'HDFC Bank', price: 1432.10, change: '-0.8%', history: [1500, 1480, 1470, 1440, 1435, 1432] },
+            { id: 'TCS', name: 'TCS', price: 4120.55, change: '+0.4%', history: [4050, 4080, 4060, 4100, 4110, 4120] }
+        ];
+        let investState = { walletBalance: 1000000, holdings: {} };
+        const savedInvest = localStorage.getItem('fintax_invest'); if(savedInvest) investState = JSON.parse(savedInvest);
+        const mctx = document.getElementById('marketChart').getContext('2d');
+        let marketChart = new Chart(mctx, {
+            type: 'line',
+            data: { labels: ['10 AM', '11 AM', '12 PM', '1 PM', '2 PM', '3 PM'], datasets: [{ data: [0, 0, 0, 0, 0, 0], borderColor: '#22D3EE', tension: 0.4, fill: true }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+        function renderMarkets() {
+            const tbody = document.getElementById('market-table-body');
+            tbody.innerHTML = investAssets.map(asset => {
+                const owned = investState.holdings[asset.id] || 0;
+                return `<tr><td style="padding:16px 8px;">${asset.name}</td><td style="padding:16px 8px;">${formatInr(asset.price)}</td><td style="padding:16px 8px;">${owned} Shares</td><td style="padding:16px 8px; text-align:right;"><button class="calc-btn btn-outline" style="width:auto; padding:6px 12px;" onclick="buyStock('${asset.id}')">Buy</button></td></tr>`;
+            }).join('');
+            document.getElementById('wallet-balance-display').textContent = formatInr(investState.walletBalance);
+        }
+        window.buyStock = function(id) {
+            const asset = investAssets.find(a => a.id === id); if(investState.walletBalance >= asset.price) { investState.walletBalance -= asset.price; investState.holdings[id] = (investState.holdings[id] || 0) + 1; localStorage.setItem('fintax_invest', JSON.stringify(investState)); renderMarkets(); }
+        };
+        window.addFunds = function() { investState.walletBalance += 10000; localStorage.setItem('fintax_invest', JSON.stringify(investState)); renderMarkets(); };
+
+        // Chart Initialization
+        const ctx = document.getElementById('barChart').getContext('2d');
+        let barChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: ['Income', 'Base Tax', 'Surcharge', 'Cess'], datasets: [{ data: [0, 0, 0, 0], backgroundColor: ['#6366F1', '#F59E0B', '#F43F5E', '#10B981'], borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        function formatInr(val) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Math.round(val)); }
+
+        async function downloadReport() {
+            const btn = document.getElementById('btn-download');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Saving results...';
+            btn.disabled = true;
+
+            try {
+                // The anonymous function for btn-calc also fetches history
+                await calculateTax();
+                btn.innerHTML = '✅ Saved to History';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    window.print();
+                }, 1000);
+            } catch (e) {
+                btn.innerHTML = '⚠️ Save Failed';
+                btn.disabled = false;
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            }
+        }
+
+        async function calculateTax() {
+            gsap.to('#btn-calc', { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 });
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}');
+            const payload = {
+                entity_type: 'Company',
+                pan: user.pan,
+                income: parseFloat(document.getElementById('in-profit').value) || 0,
+                deductions: parseFloat(document.getElementById('in-deductions').value) || 0,
+                disallowed: parseFloat(document.getElementById('in-disallowed').value) || 0,
+                company_rate: parseInt(document.getElementById('in-turnover').value),
+                regime: 'OLD'
+            };
+            try {
+                const btnCalc = document.getElementById('btn-calc'); 
+                const originalBtnText = btnCalc.innerHTML;
+                btnCalc.innerHTML = '<span>⏳</span> Calculating...';
+                const res = await fetch('/api/calculate-tax', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                btnCalc.innerHTML = originalBtnText;
+                if(data.success) {
+                    const r = data.data;
+                    document.getElementById('out-net').textContent = formatInr(r.net_taxable);
+                    document.getElementById('out-base').textContent = formatInr(r.base_tax);
+                    document.getElementById('out-surcharge').textContent = "+ " + formatInr(r.surcharge);
+                    document.getElementById('out-cess').textContent = "+ " + formatInr(r.cess);
+                    gsap.to(document.getElementById('out-tax'), { innerText: r.total_tax, duration: 1.2, snap: { innerText: 1 }, onUpdate: function() { document.getElementById('out-tax').textContent = formatInr(Math.round(this.targets()[0].innerText)); } });
+                    document.getElementById('out-rate-suggestion').textContent = `Effective Rate: ${r.net_taxable > 0 ? ((r.total_tax/r.net_taxable)*100).toFixed(2) : 0}%`;
+                    barChart.data.datasets[0].data = [r.net_taxable, r.base_tax, r.surcharge, r.cess]; barChart.update();
+                    fetchHistory();
+                }
+            } catch(e) {
+                console.error("Calculate Error", e);
+            }
+        }
+        document.getElementById('btn-calc').addEventListener('click', calculateTax);
+
+        document.addEventListener("DOMContentLoaded", () => { 
+            renderMarkets(); 
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}');
+            if(user.pan) {
+                document.querySelector('.user-profile div div').textContent = user.name || 'Corporate User';
+                document.querySelector('.user-profile div div:last-child').textContent = 'PAN: ' + user.pan;
+            }
+        });
+        function logout() {
+            localStorage.removeItem('fintax_user');
+            localStorage.removeItem('fintax_invest');
+            window.location.href = 'landing.html';
+        }
+    </script>
+</body>
+</html>

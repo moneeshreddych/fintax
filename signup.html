@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create FinTax Account</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --bg: #060B18;
+            --bg-card: rgba(12, 20, 40, 0.65);
+            --primary: #6366F1;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --cyan: #22D3EE;
+            --rose: #F43F5E;
+            --amber: #F59E0B;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --border: rgba(99, 102, 241, 0.15);
+            --glow: 0 0 40px rgba(99,102,241,0.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow-x: hidden; padding: 40px 20px; }
+        
+        /* Particles BG */
+        #bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+        .signup-container {
+            width: 100%;
+            max-width: 580px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 48px 40px;
+            backdrop-filter: blur(24px);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.5), var(--glow);
+            position: relative;
+        }
+
+        .signup-container::before {
+            content: ''; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22), transparent 70%); pointer-events: none;
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-align: center; margin-bottom: 8px; }
+        .sub-header { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-group.full { grid-column: span 2; }
+
+        .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .form-input {
+            width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); border-radius: 12px;
+            padding: 14px 16px; color: var(--text); font-family: inherit; font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); background: rgba(255, 255, 255, 0.08); }
+        .form-input::placeholder { color: rgba(148, 163, 184, 0.45); }
+
+        select.form-input { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394A3B8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+        select.form-input option { background: var(--bg); color: var(--text); }
+
+        /* DOB Grid */
+        .dob-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+        .btn-submit {
+            grid-column: span 2; width: 100%; background: linear-gradient(135deg, var(--primary), var(--cyan));
+            color: #fff; border: none; border-radius: 50px; padding: 16px; font-family: inherit; font-size: 1rem;
+            font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 0 24px rgba(99, 102, 241, 0.4); margin-top: 10px;
+        }
+        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+
+        .login-link { text-align: center; margin-top: 24px; font-size: 0.9rem; color: var(--muted); }
+        .login-link a { color: var(--cyan); text-decoration: none; font-weight: 600; transition: 0.3s; }
+        .login-link a:hover { color: var(--primary-light); text-decoration: underline; }
+
+        @media(max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: span 1; }
+            .btn-submit { grid-column: span 1; }
+            .signup-container { padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container" data-tilt data-tilt-max="2" data-tilt-speed="400">
+        <div class="logo">Fin<span style="color:var(--cyan)">Tax</span></div>
+        <p class="sub-header">Create your secure tax portal account.</p>
+
+        <form id="signupForm" class="form-grid">
+            <div class="form-group full">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="s-name" placeholder="As per PAN card" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">PAN Number</label>
+                <input type="text" class="form-input" id="s-pan" placeholder="ABCDE1234F" maxlength="10" required style="text-transform:uppercase;">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Account Type</label>
+                <select class="form-input" id="s-acc">
+                    <option value="Individual">Individual</option>
+                    <option value="HUF">Hindu Undivided Family (HUF)</option>
+                    <option value="Chartered Accountant">Chartered Accountant</option>
+                    <option value="Company">Company / Firm</option>
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label class="form-label">Date of Birth / Incorporation</label>
+                <div class="dob-grid">
+                    <select class="form-input" id="s-day" required><option value="">Day</option></select>
+                    <select class="form-input" id="s-month" required>
+                        <option value="">Month</option>
+                        <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+                        <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+                        <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+                        <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+                    </select>
+                    <select class="form-input" id="s-year" required><option value="">Year</option></select>
+                </div>
+            </div>
+
+            <div class="form-group full">
+                <label class="form-label">Mobile Number</label>
+                <input type="tel" class="form-input" id="s-mobile" placeholder="10-digit mobile number" maxlength="10" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Create Password</label>
+                <input type="password" class="form-input" id="s-pass" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" class="form-input" id="s-pass2" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-submit" id="s-btn">Secure Sign Up ➔</button>
+        </form>
+
+        <div class="login-link">
+            Already registered? <a href="landing.html">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        // Entrance anim
+        gsap.fromTo(".signup-container", { opacity: 0, y: 40, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 1, ease: "power3.out" });
+
+        // Populate Days & Years
+        (function(){
+            const d=document.getElementById('s-day'), m=document.getElementById('s-month'), y=document.getElementById('s-year');
+            const fillDays=()=>{
+                const v=d.value;
+                d.innerHTML='<option value="">Day</option>';
+                const md = (m.value&&y.value) ? new Date(y.value, m.value, 0).getDate() : 31;
+                for(let i=1;i<=md;i++) d.innerHTML+=`<option value="${i}">${i<10?'0'+i:i}</option>`;
+                if(v<=md) d.value=v;
+            };
+            const cy = new Date().getFullYear();
+            for(let i=cy; i>=1920; i--) y.innerHTML+=`<option value="${i}">${i}</option>`;
+            m.addEventListener('change', fillDays); y.addEventListener('change', fillDays); fillDays();
+        })();
+
+        // Form Submit
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('s-btn');
+            
+            const name = document.getElementById('s-name').value;
+            const pan = document.getElementById('s-pan').value.toUpperCase();
+            const acc = document.getElementById('s-acc').value;
+            const day = document.getElementById('s-day').value;
+            const month = document.getElementById('s-month').value;
+            const year = document.getElementById('s-year').value;
+            const mobile = document.getElementById('s-mobile').value;
+            const pass = document.getElementById('s-pass').value;
+            const pass2 = document.getElementById('s-pass2').value;
+
+            const showErr = (msg) => {
+                btn.textContent = msg;
+                btn.style.background = 'linear-gradient(135deg, #F43F5E, #F59E0B)';
+                setTimeout(() => { btn.textContent = 'Secure Sign Up ➔'; btn.style.background = ''; }, 2500);
+            };
+
+            if (pass !== pass2) return showErr('⚠️ Passwords do not match!');
+            if (pass.length < 6) return showErr('⚠️ Password must be 6+ chars');
+
+            btn.textContent = '⏳ Creating Account...';
+            
+            try {
+                const dobStr = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                const res = await fetch('/api/signup', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name, pan, account_type: acc, dob: dobStr, mobile, password: pass })
+                });
+                const data = await res.json();
+                
+                if (!data.success) return showErr('⚠️ ' + data.message);
+
+                btn.textContent = '✅ Success! Redirecting...';
+                btn.style.background = 'linear-gradient(135deg, #10B981, #22D3EE)';
+                
+                localStorage.setItem('fintax_user', JSON.stringify({
+                    pan: pan,
+                    name: name || 'Tax Payer',
+                    entity: acc
+                }));
+
+                setTimeout(() => { window.location.href = data.data.redirect; }, 1200);
+
+            } catch(err) {
+                showErr('⚠️ Registration Service Offline');
+            }
+        });
+    </script>
+</body>
+</html>

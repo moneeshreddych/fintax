@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FinTax – Smart Tax Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #060B18;
+      --bg2: #0C1428;
+      --bg3: #111827;
+      --primary: #6366F1;
+      --primary2: #818CF8;
+      --cyan: #22D3EE;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: rgba(99, 102, 241, .18);
+      --glass: rgba(15, 23, 45, .6);
+      --glow: 0 0 40px rgba(99, 102, 241, .35);
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 6%;
+      backdrop-filter: blur(20px);
+      background: rgba(6, 11, 24, .7);
+      border-bottom: 1px solid var(--border);
+      transition: .3s
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary2), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--muted)
+    }
+
+    .nav-links a:hover {
+      color: var(--text)
+    }
+
+    .nav-cta {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .87rem;
+      transition: .25s;
+      box-shadow: 0 0 20px rgba(99, 102, 241, .4)
+    }
+
+    .nav-cta:hover {
+      background: var(--primary2);
+      transform: translateY(-1px)
+    }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 100px 6% 60px
+    }
+
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center
+    }
+
+    .hero-text {
+      text-align: left
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, .15);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: .8rem;
+      color: var(--primary2);
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px)
+    }
+
+    .hero-badge span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: pulse 2s infinite
+    }
+
+    h1.hero-title {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #fff 0%, var(--primary2) 45%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .hero-sub {
+      font-size: clamp(.95rem, 1.5vw, 1.15rem);
+      color: var(--muted);
+      max-width: 460px;
+      margin: 0 0 40px;
+      line-height: 1.75
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: .95rem;
+      box-shadow: 0 0 40px rgba(99, 102, 241, .45);
+      transition: .3s
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 60px rgba(99, 102, 241, .6)
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: .95rem;
+      backdrop-filter: blur(10px);
+      transition: .3s
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary2);
+      color: var(--primary2);
+      transform: translateY(-3px)
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .78rem
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--primary), transparent);
+      animation: scrollAnim 2s infinite
+    }
+
+    /* PAN CARD */
+    .pan-card {
+      background: rgba(12, 20, 40, .75);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 32px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .45), 0 0 0 1px var(--border), var(--glow);
+      position: relative;
+      overflow: hidden;
+      transform: perspective(900px) rotateY(6deg) rotateX(-2deg);
+      transition: transform .5s
+    }
+
+    .pan-card:hover {
+      transform: perspective(900px) rotateY(2deg) rotateX(-1deg)
+    }
+
+    .pan-card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(99, 102, 241, .22), transparent 70%);
+      pointer-events: none
+    }
+
+    .pan-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px
+    }
+
+    .pan-logo {
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary2), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .pan-chip {
+      width: 46px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #c8a96e, #f0d090);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      font-weight: 700;
+      color: #7a5a10;
+      letter-spacing: .5px;
+      box-shadow: inset 0 1px 3px rgba(255, 255, 255, .4)
+    }
+
+    .pan-label {
+      font-size: .7rem;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px
+    }
+
+    .pan-input-wrap {
+      position: relative;
+      margin-bottom: 18px
+    }
+
+    .pan-input {
+      width: 100%;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 44px 13px 16px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .92rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      outline: none;
+      transition: .3s
+    }
+
+    .pan-input::placeholder {
+      letter-spacing: 0;
+      text-transform: none;
+      color: rgba(148, 163, 184, .45)
+    }
+
+    .pan-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .18)
+    }
+
+    .pan-input-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1rem
+    }
+
+    .pan-dob {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px
+    }
+
+    .pan-dob select,
+    .pan-dob-mobile input {
+      width: 100%;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .85rem;
+      outline: none;
+      transition: .3s;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394A3B8'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px
+    }
+
+    .pan-dob select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .18)
+    }
+
+    .pan-dob select option {
+      background: #0C1428;
+      color: var(--text)
+    }
+
+    .pan-dob-mobile {
+      margin-bottom: 18px
+    }
+
+    .pan-dob-mobile input {
+      width: 100%;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .88rem;
+      outline: none;
+      transition: .3s
+    }
+
+    .pan-dob-mobile input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .18)
+    }
+
+    .pan-select {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394A3B8'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 18px center;
+      padding-right: 44px;
+      letter-spacing: 0;
+      text-transform: none
+    }
+
+    .pan-select option {
+      background: #0C1428;
+      color: var(--text)
+    }
+
+    .pan-verify-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .3s;
+      box-shadow: 0 0 24px rgba(99, 102, 241, .4);
+      letter-spacing: .3px
+    }
+
+    .pan-verify-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(99, 102, 241, .6)
+    }
+
+    .pan-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .75rem
+    }
+
+    .pan-footer span {
+      color: var(--green);
+      font-size: .85rem
+    }
+
+    @media(max-width:900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 40px
+      }
+
+      .hero-text {
+        text-align: center
+      }
+
+      .hero-text .btn-group {
+        justify-content: center
+      }
+
+      .hero-sub {
+        max-width: 100%
+      }
+
+      .pan-card {
+        transform: none
+      }
+    }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 6%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      text-align: center
+    }
+
+    .stat-val {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary2), var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: 4px
+    }
+
+    /* ── SECTION COMMON ── */
+    section {
+      padding: 110px 6%
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, .12);
+      border: 1px solid var(--border);
+      color: var(--primary2);
+      border-radius: 50px;
+      padding: 5px 16px;
+      font-size: .78rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      letter-spacing: .5px
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      line-height: 1.7
+    }
+
+    /* ── FEATURES ── */
+    #features {
+      background: var(--bg)
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 72px
+    }
+
+    .features-header .section-sub {
+      margin: 0 auto
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px
+    }
+
+    .feat-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 30px;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: .3s;
+      cursor: default
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99, 102, 241, .06), transparent);
+      border-radius: 24px;
+      opacity: 0;
+      transition: .4s
+    }
+
+    .feat-card:hover::before {
+      opacity: 1
+    }
+
+    .feat-card:hover {
+      box-shadow: var(--glow);
+      border-color: rgba(99, 102, 241, .4)
+    }
+
+    .feat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 22px
+    }
+
+    .feat-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px
+    }
+
+    .feat-card p {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.65
+    }
+
+    .feat-card .card-glow {
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: .25
+    }
+
+    /* ── HOW IT WORKS ── */
+    #how {
+      background: var(--bg2)
+    }
+
+    .how-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 36px
+    }
+
+    .step {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start
+    }
+
+    .step-num {
+      min-width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 0 20px rgba(99, 102, 241, .4)
+    }
+
+    .step-body h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .step-body p {
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.6
+    }
+
+    .how-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .dashboard-3d {
+      width: 100%;
+      max-width: 480px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      transform: perspective(800px) rotateY(-10deg) rotateX(4deg);
+      box-shadow: 30px 30px 80px rgba(0, 0, 0, .5), var(--glow);
+      transition: .5s
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px
+    }
+
+    .dash-title-text {
+      font-weight: 700;
+      font-size: 1rem
+    }
+
+    .dash-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%
+    }
+
+    .dash-dots {
+      display: flex;
+      gap: 6px
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .bar-label {
+      color: var(--muted);
+      font-size: .78rem;
+      min-width: 60px
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, .07);
+      border-radius: 50px;
+      overflow: hidden
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 50px;
+      transition: width 1.5s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .bar-val {
+      font-size: .78rem;
+      font-weight: 600;
+      min-width: 36px;
+      text-align: right
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, .04);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border)
+    }
+
+    .mini-stat-val {
+      font-size: 1.3rem;
+      font-weight: 800
+    }
+
+    .mini-stat-label {
+      color: var(--muted);
+      font-size: .75rem;
+      margin-top: 3px
+    }
+
+    /* ── SCROLL TEXT ANIMATIONS ── */
+    .reveal-title {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(30px) scale(.92);
+      opacity: 0
+    }
+
+    .reveal-title.vis {
+      clip-path: inset(0 0 0% 0);
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      transition: clip-path .9s cubic-bezier(.4, 0, .2, 1), transform .9s cubic-bezier(.4, 0, .2, 1), opacity .6s
+    }
+
+    .scale-in {
+      opacity: 0;
+      transform: scale(.75) translateY(24px)
+    }
+
+    .scale-in.vis {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      transition: opacity .7s, transform .7s cubic-bezier(.34, 1.56, .64, 1)
+    }
+
+    .letter-expand {
+      opacity: 0;
+      letter-spacing: 12px;
+      transform: translateY(20px)
+    }
+
+    .letter-expand.vis {
+      opacity: 1;
+      letter-spacing: inherit;
+      transform: translateY(0);
+      transition: opacity .8s, letter-spacing 1s cubic-bezier(.4, 0, .2, 1), transform .8s
+    }
+
+    /* ── PRICING ── */
+    #pricing {
+      background: var(--bg2)
+    }
+
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 72px
+    }
+
+    .pricing-header .section-sub {
+      margin: 0 auto
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px
+    }
+
+    .plan {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px 32px;
+      position: relative;
+      transition: .4s;
+      transform-style: preserve-3d
+    }
+
+    .plan.popular {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, .1);
+      box-shadow: var(--glow)
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      border-radius: 50px;
+      padding: 5px 18px;
+      font-size: .75rem;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .plan-name {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .5px;
+      margin-bottom: 12px
+    }
+
+    .plan-price {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin-bottom: 6px
+    }
+
+    .plan-price span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted)
+    }
+
+    .plan-desc {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-bottom: 28px;
+      line-height: 1.5
+    }
+
+    .plan-feats {
+      list-style: none;
+      margin-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .plan-feats li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .87rem;
+      color: var(--muted)
+    }
+
+    .plan-feats li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .plan-feats li.no::before {
+      content: '✕';
+      color: rgba(148, 163, 184, .3)
+    }
+
+    .plan-feats li.no {
+      opacity: .4
+    }
+
+    .plan-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 50px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: .92rem;
+      cursor: pointer;
+      transition: .3s;
+      border: none
+    }
+
+    .plan-btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border) !important;
+      color: var(--text)
+    }
+
+    .plan-btn-outline:hover {
+      border-color: var(--primary) !important;
+      color: var(--primary)
+    }
+
+    .plan-btn-fill {
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      box-shadow: 0 0 25px rgba(99, 102, 241, .4)
+    }
+
+    .plan-btn-fill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(99, 102, 241, .6)
+    }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden
+    }
+
+    .testi-header {
+      text-align: center;
+      margin-bottom: 70px
+    }
+
+    .testi-track {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      scrollbar-width: none
+    }
+
+    .testi-track::-webkit-scrollbar {
+      display: none
+    }
+
+    .testi-card {
+      min-width: 340px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      flex-shrink: 0;
+      transition: .3s
+    }
+
+    .testi-card:hover {
+      border-color: rgba(99, 102, 241, .4);
+      transform: translateY(-6px);
+      box-shadow: var(--glow)
+    }
+
+    .stars {
+      color: var(--amber);
+      font-size: .9rem;
+      margin-bottom: 14px
+    }
+
+    .testi-text {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.7;
+      margin-bottom: 22px
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .testi-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem
+    }
+
+    .testi-name {
+      font-weight: 600;
+      font-size: .9rem
+    }
+
+    .testi-role {
+      color: var(--muted);
+      font-size: .78rem
+    }
+
+    /* ── CTA ── */
+    #cta {
+      background: var(--bg2);
+      text-align: center;
+      position: relative;
+      overflow: hidden
+    }
+
+    #cta::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(99, 102, 241, .15) 0%, transparent 65%);
+      pointer-events: none
+    }
+
+    .cta-inner {
+      position: relative;
+      z-index: 1
+    }
+
+    .cta-inner h2 {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 18px
+    }
+
+    .cta-inner p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto 40px;
+      line-height: 1.7
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 60px 6% 32px
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px
+    }
+
+    .footer-brand .logo {
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+      display: inline-block
+    }
+
+    .footer-brand p {
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.7;
+      max-width: 280px
+    }
+
+    .footer-col h5 {
+      font-weight: 700;
+      margin-bottom: 16px;
+      font-size: .9rem
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .footer-col ul li a {
+      color: var(--muted);
+      font-size: .85rem;
+      transition: .2s
+    }
+
+    .footer-col ul li a:hover {
+      color: var(--text)
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: .8rem
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .5;
+        transform: scale(1.3)
+      }
+    }
+
+    @keyframes scrollAnim {
+      0% {
+        opacity: 0;
+        transform: scaleY(0);
+        transform-origin: top
+      }
+
+      50% {
+        opacity: 1;
+        transform: scaleY(1)
+      }
+
+      100% {
+        opacity: 0;
+        transform: scaleY(1);
+        transform-origin: bottom
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-12px)
+      }
+    }
+
+    .float {
+      animation: float 4s ease-in-out infinite
+    }
+
+
+
+    @media(max-width:900px) {
+
+      .cards-grid,
+      .plans-grid,
+      .footer-grid {
+        grid-template-columns: 1fr
+      }
+
+      .how-inner {
+        grid-template-columns: 1fr
+      }
+
+      .nav-links {
+        display: none
+      }
+
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="logo">Fin<span style="color:var(--cyan)">Tax</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#testimonials">Reviews</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <canvas id="bg-canvas"></canvas>
+    <div class="hero-inner">
+      <!-- LEFT: PAN CARD -->
+      <div class="pan-card" id="panCard">
+        <div class="pan-card-top">
+          <div class="pan-logo">FinTax Portal</div>
+          <div class="pan-chip">PAN</div>
+        </div>
+        <div class="pan-label">PAN Number</div>
+        <div class="pan-input-wrap">
+          <input class="pan-input" id="panInput" type="text" maxlength="10" placeholder="e.g. ABCDE1234F"
+            autocomplete="off">
+          <span class="pan-input-icon">🪪</span>
+        </div>
+
+        <div class="pan-label">Account Type</div>
+        <div class="pan-input-wrap" style="margin-bottom:22px">
+          <select class="pan-input pan-select" id="panAccountType">
+            <option value="Individual">Individual</option>
+            <option value="HUF">HUF</option>
+            <option value="Chartered Accountant">Chartered Accountant</option>
+            <option value="Company">Company</option>
+          </select>
+        </div>
+        <button class="pan-verify-btn" onclick="verifyPan()">🔍 Verify &amp; Continue</button>
+        <div class="pan-footer"><span>🔒</span> 256-bit encrypted · DigiLocker verified</div>
+      </div>
+      <!-- RIGHT: HERO TEXT -->
+      <div class="hero-text">
+        <div class="hero-badge"><span></span> Trusted by 2 Million+ Taxpayers</div>
+        <h1 class="hero-title gradient-text">Tax Intelligence<br>Reimagined</h1>
+        <p class="hero-sub">File smarter, save more. AI-powered tax filing, real-time refund tracking, and GST
+          compliance — all in one beautiful platform.</p>
+        <div class="btn-group">
+          <a href="#how" class="btn-outline">See How It Works ↓</a>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint"><span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div>
+      <div class="stat-val" data-target="2.4">0</div>
+      <div class="stat-label">Million Users Served</div>
+    </div>
+    <div>
+      <div class="stat-val" data-target="2+">0</div>
+      <div class="stat-label">Crore Refunds Processed</div>
+    </div>
+    <div>
+      <div class="stat-val" data-target="99.8">0</div>
+      <div class="stat-label">% Filing Accuracy</div>
+    </div>
+    <div>
+      <div class="stat-val" data-target="18">0</div>
+      <div class="stat-label">Tax Regimes Supported</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="features-header">
+      <span class="section-tag scale-in">WHY FINTAX</span>
+      <h2 class="section-title reveal-title">Everything tax,<br><span class="gradient-text">beautifully simple</span>
+      </h2>
+      <p class="section-sub fade-up">From ITR filing to GST returns to TDS management — one platform, zero confusion.
+      </p>
+    </div>
+    <div class="cards-grid" id="feat-cards"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="how-inner">
+      <div>
+        <span class="section-tag scale-in">HOW IT WORKS</span>
+        <h2 class="section-title reveal-title">File your taxes in<br><span class="gradient-text">4 simple steps</span>
+        </h2>
+        <div class="steps" id="steps-container"></div>
+      </div>
+      <div class="how-visual float">
+        <div class="dashboard-3d" id="dash3d">
+          <div class="dash-header">
+            <span class="dash-title-text">Tax Overview · FY 2024–25</span>
+            <div class="dash-dots">
+              <div class="dash-dot" style="background:#F43F5E"></div>
+              <div class="dash-dot" style="background:#F59E0B"></div>
+              <div class="dash-dot" style="background:#10B981"></div>
+            </div>
+          </div>
+          <div id="bars"></div>
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-val" style="color:var(--green)">₹42,800</div>
+              <div class="mini-stat-label">Est. Refund</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val" style="color:var(--amber)">₹3,200</div>
+              <div class="mini-stat-label">TDS Balance</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val" style="color:var(--cyan)">18%</div>
+              <div class="mini-stat-label">GST Slab</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val" style="color:var(--primary2)">ITR-2</div>
+              <div class="mini-stat-label">Form Type</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="pricing-header fade-up">
+      <span class="section-tag">PRICING</span>
+      <h2 class="section-title">Transparent &amp; Fair</h2>
+      <p class="section-sub">No hidden fees. Pick the plan that fits your tax life.</p>
+    </div>
+    <div class="plans-grid" id="plans-grid"></div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="testi-header">
+      <span class="section-tag scale-in">TESTIMONIALS</span>
+      <h2 class="section-title reveal-title">Loved by millions</h2>
+    </div>
+    <div class="testi-track" id="testi-track"></div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="cta-inner">
+      <div class="hero-badge" style="margin:0 auto 24px"><span></span> Free for Individuals · No Card Required</div>
+      <h2 class="gradient-text reveal-title">Start filing smarter<br>today — for free</h2>
+      <p class="letter-expand">Join millions of taxpayers who trust FinTax every year.</p>
+      <div class="btn-group">
+        <a href="login.html" class="btn-primary">Create Free Account →</a>
+        <a href="#" class="btn-outline">Talk to Expert</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">Fin<span style="color:var(--cyan)">Tax</span></div>
+        <p>India's most trusted AI-powered tax filing and compliance platform.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#">ITR Filing</a></li>
+          <li><a href="#">GST Returns</a></li>
+          <li><a href="#">TDS Manager</a></li>
+          <li><a href="#">Tax Planner</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 FinTax. All rights reserved.</span><span>🇮🇳 Made for India</span></div>
+  </footer>
+
+  <script>
+    // ── THREE.JS HERO PARTICLES ──
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+    renderer.setPixelRatio(devicePixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+
+    const geo = new THREE.BufferGeometry();
+    const N = 2800, pos = new Float32Array(N * 3);
+    for (let i = 0; i < N * 3; i++)pos[i] = (Math.random() - 0.5) * 24;
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ size: .04, color: 0x818CF8, transparent: true, opacity: .7 });
+    const particles = new THREE.Points(geo, mat);
+    scene.add(particles);
+
+    const lineGeo = new THREE.BufferGeometry();
+    const lPos = [];
+    for (let i = 0; i < 80; i++) { const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 4; lPos.push(Math.cos(a) * r, (Math.random() - 0.5) * 6, Math.sin(a) * r, Math.cos(a + 0.3) * (r + .4), (Math.random() - 0.5) * 6, Math.sin(a + 0.3) * (r + .4)); }
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lPos), 3));
+    const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x6366F1, transparent: true, opacity: .18 }));
+    scene.add(lines);
+
+    let mx = 0, my = 0;
+    document.addEventListener('mousemove', e => { mx = (e.clientX / innerWidth - .5) * 2; my = (e.clientY / innerHeight - .5) * 2; });
+    window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+    function animate() { requestAnimationFrame(animate); particles.rotation.y += .0008; particles.rotation.x += .0003; lines.rotation.y += .0005; camera.position.x += (mx * .5 - camera.position.x) * .03; camera.position.y += (-my * .5 - camera.position.y) * .03; camera.lookAt(scene.position); renderer.render(scene, camera); }
+    animate();
+
+    // ── DATA ──
+    const feats = [
+      { icon: '🤖', color: '#6366F1', bg: 'rgba(99,102,241,.15)', title: 'AI-Powered Filing', desc: 'Our AI reads your Form 16 and pre-fills your ITR automatically. No manual entry, no errors.' },
+      { icon: '📊', color: '#22D3EE', bg: 'rgba(34,211,238,.15)', title: 'Real-Time Refund Tracking', desc: 'Track your refund status live on the dashboard — from processing to bank credit.' },
+      { icon: '🧾', color: '#10B981', bg: 'rgba(16,185,129,.15)', title: 'GST Compliance Suite', desc: 'GSTR-1, GSTR-3B, annual returns — all automated with reconciliation alerts.' },
+      { icon: '🔐', color: '#F43F5E', bg: 'rgba(244,63,94,.15)', title: 'Bank-Grade Security', desc: '256-bit AES encryption and DigiLocker integration to keep your documents safe.' },
+      { icon: '📱', color: '#F59E0B', bg: 'rgba(245,158,11,.15)', title: 'Works On Any Device', desc: 'Desktop, tablet, or phone — the experience is flawless on every screen size.' },
+      { icon: '💬', color: '#818CF8', bg: 'rgba(129,140,248,.15)', title: 'Expert Tax Advisors', desc: 'Chat live with a Chartered Accountant for any filing queries, any time.' },
+    ];
+    const steps = [
+      { n: '01', h: 'Connect Your Sources', p: 'Upload Form 16, import from TRACES, or link your salary account in seconds.' },
+      { n: '02', h: 'AI Analyses & Pre-fills', p: 'Our engine scans deductions, income heads, and picks the optimal tax regime.' },
+      { n: '03', h: 'Review & Verify', p: 'You review a crystal-clear summary. Make changes with one click.' },
+      { n: '04', h: 'E-File with One Tap', p: 'Securely submit to the Income Tax portal. Get acknowledgement instantly.' },
+    ];
+    const bars = [
+      { l: 'Income Tax', w: 72, c: 'var(--primary)', v: '₹1.68L' },
+      { l: 'Advance Tax', w: 45, c: 'var(--cyan)', v: '₹62K' },
+      { l: 'TDS Paid', w: 88, c: 'var(--green)', v: '₹2.04L' },
+      { l: 'GST (Out)', w: 55, c: 'var(--amber)', v: '₹98K' },
+    ];
+    const plans = [
+      { name: 'STARTER', price: 'Free', desc: 'For salaried individuals with simple returns.', feats: ['1 ITR Filing', 'Auto Form 16 Import', 'Email Support', 'Refund Tracker'], nope: [], btn: 'btn-outline', btnTxt: 'Start Free', pop: false },
+      { name: 'PRO', price: '₹999', desc: 'For freelancers, investors and business income.', feats: ['Unlimited ITR Filing', 'Capital Gains Calc', 'GST Returns (3)', 'CA Review (1hr)', 'Priority Support'], nope: [], btn: 'btn-fill', btnTxt: 'Get Pro →', pop: true },
+      { name: 'BUSINESS', price: '₹3,499', desc: 'Complete compliance for SMEs and founders.', feats: ['All Pro Features', 'Unlimited GST', 'TDS Filing', 'Dedicated CA', 'Audit Support'], nope: [], btn: 'btn-outline', btnTxt: 'Contact Sales', pop: false },
+    ];
+    const testis = [
+      { q: 'Filing taxes used to take me 3 days. FinTax did it in 20 minutes. Absolute game-changer.', name: 'Priya Sharma', role: 'Software Engineer, Bengaluru', init: 'PS', c: '#6366F1' },
+      { q: 'The GST reconciliation tool alone saved our business ₹4 lakhs in penalties last year.', name: 'Rajesh Patel', role: 'SME Owner, Ahmedabad', init: 'RP', c: '#22D3EE' },
+      { q: 'I love how it shows exactly where my money goes. The dashboard is incredibly clear.', name: 'Anita Menon', role: 'Freelance Designer, Mumbai', init: 'AM', c: '#10B981' },
+      { q: 'Finally a tax app that doesn\'t look like it was built in 2005. Beautiful and powerful.', name: 'Vikram Nair', role: 'Startup Founder, Pune', init: 'VN', c: '#F59E0B' },
+      { q: 'The CA chat feature is brilliant. Got my capital gains query answered in minutes.', name: 'Sneha Iyer', role: 'Investor, Chennai', init: 'SI', c: '#F43F5E' },
+    ];
+
+    // ── RENDER FEATURES ──
+    document.getElementById('feat-cards').innerHTML = feats.map(f => `
+<div class="feat-card fade-up" data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.08">
+  <div class="card-glow" style="background:${f.color}"></div>
+  <div class="feat-icon" style="background:${f.bg};color:${f.color}">${f.icon}</div>
+  <h3>${f.title}</h3><p>${f.desc}</p>
+</div>`).join('');
+
+    // ── RENDER STEPS ──
+    document.getElementById('steps-container').innerHTML = steps.map(s => `
+<div class="step fade-up"><div class="step-num">${s.n}</div><div class="step-body"><h4>${s.h}</h4><p>${s.p}</p></div></div>`).join('');
+
+    // ── RENDER BARS ──
+    document.getElementById('bars').innerHTML = bars.map(b => `
+<div class="bar-row"><span class="bar-label">${b.l}</span><div class="bar-track"><div class="bar-fill" style="width:0%;background:${b.c}" data-w="${b.w}"></div></div><span class="bar-val" style="color:${b.c}">${b.v}</span></div>`).join('');
+
+    // ── RENDER PLANS ──
+    document.getElementById('plans-grid').innerHTML = plans.map(p => `
+<div class="plan ${p.pop ? 'popular' : ''} fade-up" data-tilt data-tilt-max="8" data-tilt-speed="400">
+  ${p.pop ? '<div class="plan-badge">⚡ Most Popular</div>' : ''}
+  <div class="plan-name">${p.name}</div>
+  <div class="plan-price">${p.price}<span>/yr</span></div>
+  <p class="plan-desc">${p.desc}</p>
+  <ul class="plan-feats">${p.feats.map(f => `<li>${f}</li>`).join('')}</ul>
+  <button class="plan-btn plan-${p.btn}">${p.btnTxt}</button>
+</div>`).join('');
+
+    // ── RENDER TESTIMONIALS ──
+    document.getElementById('testi-track').innerHTML = testis.map(t => `
+<div class="testi-card">
+  <div class="stars">★★★★★</div>
+  <p class="testi-text">"${t.q}"</p>
+  <div class="testi-author">
+    <div class="testi-avatar" style="background:${t.c}22;color:${t.c}">${t.init}</div>
+    <div><div class="testi-name">${t.name}</div><div class="testi-role">${t.role}</div></div>
+  </div>
+</div>`).join('');
+
+    // ── VANILLA TILT ──
+    VanillaTilt.init(document.querySelectorAll('[data-tilt]'), { max: 12, speed: 400, glare: true, 'max-glare': .08 });
+
+    // ── GSAP SCROLL ANIMATIONS ──
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Fade-up utility elements
+    gsap.utils.toArray('.fade-up').forEach(el => {
+      gsap.fromTo(el, { opacity: 0, y: 44 }, {
+        opacity: 1, y: 0, duration: 1, ease: 'power3.out', immediateRender: false,
+        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' }
+      });
+    });
+
+    // Clip-path reveal for section titles
+    gsap.utils.toArray('.reveal-title').forEach(el => {
+      gsap.fromTo(el,
+        { clipPath: 'inset(0 0 100% 0)', opacity: 0, y: 32, scale: .9 },
+        {
+          clipPath: 'inset(0 0 0% 0)', opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'power4.out', immediateRender: false,
+          scrollTrigger: { trigger: el, start: 'top 87%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Scale-in for tags/badges
+    gsap.utils.toArray('.scale-in').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, scale: .6, y: 16 },
+        {
+          opacity: 1, scale: 1, y: 0, duration: .7, ease: 'back.out(2)', immediateRender: false,
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Letter-spacing collapse (letterSpacing must animate to '0px' not 'inherit')
+    gsap.utils.toArray('.letter-expand').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, letterSpacing: '18px', y: 18 },
+        {
+          opacity: 1, letterSpacing: '0px', y: 0, duration: 1.1, ease: 'power3.out', immediateRender: false,
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Step slide-in with stagger
+    gsap.utils.toArray('.step').forEach((el, i) => {
+      gsap.fromTo(el, { opacity: 0, x: -50 },
+        {
+          opacity: 1, x: 0, duration: .8, delay: i * .12, ease: 'power3.out', immediateRender: false,
+          scrollTrigger: { trigger: '#how', start: 'top 72%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Stat values: scale bounce
+    gsap.utils.toArray('.stat-val').forEach((el, i) => {
+      gsap.fromTo(el, { scale: 0.4, opacity: 0 },
+        {
+          scale: 1, opacity: 1, duration: .7, delay: i * .08, ease: 'back.out(2)', immediateRender: false,
+          scrollTrigger: { trigger: '.stats-strip', start: 'top 85%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Feature cards stagger
+    gsap.utils.toArray('.feat-card').forEach((el, i) => {
+      gsap.fromTo(el, { opacity: 0, y: 50, rotateX: 15 },
+        {
+          opacity: 1, y: 0, rotateX: 0, duration: .9, delay: i * .08, ease: 'power3.out', immediateRender: false,
+          scrollTrigger: { trigger: '#features', start: 'top 72%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Pricing cards stagger pop-in
+    gsap.utils.toArray('.plan').forEach((el, i) => {
+      gsap.fromTo(el, { opacity: 0, y: 60, scale: .88 },
+        {
+          opacity: 1, y: 0, scale: 1, duration: .85, delay: i * .12, ease: 'back.out(1.6)', immediateRender: false,
+          scrollTrigger: { trigger: '#pricing', start: 'top 74%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Testimonial cards reveal
+    gsap.utils.toArray('.testi-card').forEach((el, i) => {
+      gsap.fromTo(el, { opacity: 0, x: 40 },
+        {
+          opacity: 1, x: 0, duration: .7, delay: i * .08, ease: 'power3.out', immediateRender: false,
+          scrollTrigger: { trigger: '#testimonials', start: 'top 76%', toggleActions: 'play none none reverse' }
+        });
+    });
+
+    // Hero title parallax on scroll
+    gsap.to('.hero-title', { y: -80, scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 } });
+    gsap.to('.hero-sub', { y: -40, opacity: 0, scrollTrigger: { trigger: '#hero', start: '30% top', end: 'bottom top', scrub: 1 } });
+
+    ScrollTrigger.create({
+      trigger: '#how', start: 'top 70%', onEnter: () => {
+        document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%' });
+      }
+    });
+
+    // ── COUNTER ANIMATION ──
+    const obs = new IntersectionObserver(en => {
+      if (!en[0].isIntersecting) return; obs.disconnect();
+      document.querySelectorAll('[data-target]').forEach(el => {
+        const rawTarget = el.dataset.target;
+        // Extract base number (e.g. "99.8" from "99.8%" or "2" from "2+")
+        const tgtText = rawTarget.replace(/[^0-9.]/g, '');
+        const tgt = parseFloat(tgtText) || 0;
+
+        // Extract prefix/suffix (e.g. '₹', '+', '%', 'M')
+        const prefix = rawTarget.match(/^[^0-9.]+/)?.[0] || '';
+        const suffix = rawTarget.match(/[^0-9.]+$/)?.[0] || '';
+
+        let cur = 0;
+        const s = tgt / 60;
+        const t = setInterval(() => {
+          cur = Math.min(cur + s, tgt);
+          const displayNum = Number.isInteger(tgt) ? Math.round(cur) : cur.toFixed(1);
+          el.textContent = prefix + displayNum + suffix;
+          if (cur >= tgt) clearInterval(t);
+        }, 16);
+      });
+    }, { threshold: .5 });
+    obs.observe(document.querySelector('.stats-strip'));
+
+    // ── DOB DROPDOWNS ──
+    (function () {
+      const dayEl = document.getElementById('dobDay');
+      const monEl = document.getElementById('dobMonth');
+      const yrEl = document.getElementById('dobYear');
+      // Populate days
+      function fillDays() {
+        const m = parseInt(monEl.value) || 0;
+        const y = parseInt(yrEl.value) || 2000;
+        const max = m ? new Date(y, m, 0).getDate() : 31;
+        const cur = dayEl.value;
+        dayEl.innerHTML = '<option value="">Day</option>';
+        for (let d = 1; d <= max; d++) { const o = document.createElement('option'); o.value = d; o.textContent = d < 10 ? '0' + d : d; dayEl.appendChild(o); }
+        if (cur && cur <= max) dayEl.value = cur;
+      }
+      // Populate years — max = current year - 18 (must be 18+)
+      const maxYr = new Date().getFullYear() - 18;
+      yrEl.innerHTML = '<option value="">Year</option>';
+      for (let y = maxYr; y >= 1940; y--) { const o = document.createElement('option'); o.value = y; o.textContent = y; yrEl.appendChild(o); }
+      fillDays();
+      monEl.addEventListener('change', fillDays);
+      yrEl.addEventListener('change', fillDays);
+    })();
+
+    // ── PAN VERIFY (FLASK API CALL) ──
+    async function verifyPan() {
+      const btn = document.querySelector('.pan-verify-btn');
+      const pan = document.getElementById('panInput').value.toUpperCase().trim();
+      const acc = document.getElementById('panAccountType').value;
+
+      const showErr = (msg) => { btn.textContent = msg; btn.style.background = 'linear-gradient(135deg,#F43F5E,#F59E0B)'; setTimeout(() => { btn.textContent = '🔍 Verify & Continue'; btn.style.background = ''; }, 2200); };
+
+      if (!pan) return showErr('⚠️ Enter PAN Number');
+      btn.textContent = '⏳ Verifying with NSDL...';
+
+      try {
+        const res = await fetch('/api/verify-pan', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pan, name: acc })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          if (data.errors && Object.keys(data.errors).length > 0) {
+            return showErr('⚠️ ' + Object.values(data.errors)[0]);
+          }
+          return showErr('⚠️ ' + (data.message || 'Verification Failed'));
+        }
+
+        btn.textContent = '✅ Verified! Redirecting...';
+        btn.style.background = 'linear-gradient(135deg,#10B981,#22D3EE)';
+
+        // Save user context locally to render profile UI
+        localStorage.setItem('fintax_user', JSON.stringify({
+          pan: data.data.pan,
+          name: data.data.name || 'Tax Payer',
+          entity: data.data.entity_type
+        }));
+
+        // Seamless routing to respective dashboard based on the backend API verification payload
+        setTimeout(() => {
+          window.location.href = data.data.redirect || 'signup.html';
+        }, 1200);
+      } catch (e) {
+        showErr('⚠️ JS Error: ' + e.message);
+        console.error("Pan Verify Crash:", e);
+      }
+    }
+
+    // ── 3D MOUSE PARALLAX ON DASHBOARD ──
+    document.addEventListener('mousemove', e => {
+      const el = document.getElementById('dash3d');
+      if (!el) return;
+      const rx = ((e.clientY / innerHeight) - .5) * 14;
+      const ry = (-(e.clientX / innerWidth) + .5) * 14;
+      el.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry - 10}deg)`;
+    });
+
+    // ── NAVBAR SCROLL ──
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').style.background = scrollY > 40 ? 'rgba(6,11,24,.95)' : 'rgba(6,11,24,.7)';
+    });
+  </script>
+</body>
+
+</html>

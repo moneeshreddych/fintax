@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA Master Hub - FinTax</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --bg: #060B18;
+            --bg-card: rgba(12, 20, 40, 0.65);
+            --primary: #6366F1;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --cyan: #22D3EE;
+            --rose: #F43F5E;
+            --amber: #F59E0B;
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --border: rgba(99, 102, 241, 0.15);
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: rgba(6, 11, 24, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            top: 0; left: 0;
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: 0.4s;
+        }
+
+        .brand {
+            padding: 0 24px 32px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            padding: 12px 18px;
+            border-radius: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+        }
+
+        .user-profile {
+            margin-top: auto;
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 32px 40px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        /* Views */
+        .content-view {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .content-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards and Elements */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(24px);
+            margin-bottom: 32px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .metric-val { font-size: 2.2rem; font-weight: 800; margin: 8px 0; }
+        .metric-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+
+        table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); }
+        th, td { padding: 18px 24px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: rgba(99, 102, 241, 0.1); color: var(--cyan); font-weight: 700; font-size: 0.9rem; text-transform: uppercase; }
+        td { color: var(--muted); font-size: 0.95rem; }
+
+        .status { padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; }
+        .st-filed { background: rgba(16, 185, 129, 0.1); color: var(--secondary); }
+        .st-pending { background: rgba(245, 158, 11, 0.1); color: var(--amber); }
+
+        .calc-btn {
+            background: linear-gradient(135deg, var(--primary), var(--cyan));
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        /* Settings Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .4s; border-radius: 34px; border: 1px solid var(--border); }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); border-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .form-label { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; }
+        .form-input { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 1rem; margin-bottom: 16px; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 200; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 32px; width: 100%; max-width: 500px; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">FinTax <span style="color:var(--cyan)">CA</span></div>
+        <div class="nav-links">
+            <a class="nav-item" data-target="view-clients">👥 Client Hub</a>
+            <a class="nav-item" data-target="view-dashboard">📊 Personal Dashboard</a>
+            <a class="nav-item active" data-target="view-invest">📈 Invest</a>
+            <a class="nav-item" data-target="view-history">🕒 History</a>
+            <a class="nav-item" data-target="view-settings">⚙️ Settings</a>
+            <a class="nav-item" onclick="logout()" style="margin-top: 20px; color: var(--rose);">🚪 Log Out</a>
+        </div>
+        <div class="user-profile">
+            <div class="avatar" id="ca-avatar">CA</div>
+            <div>
+                <div style="font-weight:600; font-size:0.9rem;" id="ca-name">CA Rahul Sharma</div>
+                <div style="color:var(--muted); font-size:0.75rem;" id="ca-pan">PAN: BXQPA1234F</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <!-- Client Hub View -->
+        <div id="view-clients" class="content-view">
+            <div class="header">
+                <div>
+                    <h1 style="font-size:2rem; font-weight:800; background:linear-gradient(135deg, var(--primary), var(--cyan)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">CA Master Hub</h1>
+                    <p style="color:var(--muted); margin-top:8px;">Manage your clients, filings, and compliance effortlessly.</p>
+                </div>
+                <button class="calc-btn" onclick="openModal('addClientModal')">+ Add New Client</button>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card"><div class="metric-label">Total Clients</div><div class="metric-val">128</div></div>
+                <div class="metric-card"><div class="metric-label">Pending ITRs</div><div class="metric-val" style="color:var(--amber)">14</div></div>
+                <div class="metric-card"><div class="metric-label">Taxes Saved</div><div class="metric-val" style="color:var(--secondary)">₹2.4Cr</div></div>
+                <div class="metric-card"><div class="metric-label">Notifications</div><div class="metric-val" style="color:var(--cyan)">6</div></div>
+            </div>
+
+            <table>
+                <thead><tr><th>Client Name</th><th>PAN</th><th>Entity Type</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="client-table-body">
+                    <tr><td style="color:var(--text);font-weight:600;">Arjun Mehta</td><td>BXQPA1234F</td><td>Individual</td><td><span class="status st-filed">Filed</span></td><td><button class="calc-btn btn-outline view-btn" style="padding:6px 16px;">View</button></td></tr>
+                    <tr><td style="color:var(--text);font-weight:600;">TechNova Pvt Ltd</td><td>AABCT1234E</td><td>Company</td><td><span class="status st-pending">Awaiting Docs</span></td><td><button class="calc-btn btn-outline view-btn" style="padding:6px 16px;">View</button></td></tr>
+                    <tr><td style="color:var(--text);font-weight:600;">Mehta Family HUF</td><td>CXYPH9876G</td><td>HUF</td><td><span class="status st-pending">Under Review</span></td><td><button class="calc-btn btn-outline view-btn" style="padding:6px 16px;">View</button></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Personal Dashboard -->
+        <div id="view-dashboard" class="content-view">
+            <div class="header"><h1>Personal Tax Desk</h1></div>
+            <div class="glass-card">
+                <p style="color:var(--muted)">This module is synced with your personal PAN: <span id="ca-personal-pan" style="color:var(--cyan)">BXQPA1234F</span></p>
+                <div style="margin-top:24px; text-align:center;">
+                    <div class="metric-label">Projected Personal Tax</div>
+                    <div class="tax-amount" style="font-size:3.5rem; font-weight:800; color:var(--rose);">₹ 1,45,000</div>
+                    <button class="calc-btn" style="margin-top:20px;">Calculate Personal Tax Statement</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invest View -->
+        <div id="view-invest" class="content-view active">
+            <div class="header">
+                <h2>📈 Personal Portfolio</h2>
+                <div style="background:rgba(16,185,129,0.1); padding:8px 16px; border-radius:12px; border:1px solid rgba(16,185,129,0.2);">
+                    <span style="color:var(--secondary); font-weight:800; font-size:1.1rem;" id="wallet-balance-display">₹10,00,000</span>
+                </div>
+            </div>
+            <div class="glass-card">
+                <canvas id="marketChart" style="height:200px;"></canvas>
+                <div style="margin-top:24px;">
+                    <table style="width:100%;">
+                        <thead><tr><th>Asset</th><th>Price</th><th>Holdings</th><th>Action</th></tr></thead>
+                        <tbody id="market-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- History View -->
+        <div id="view-history" class="content-view">
+            <div class="header"><h2>🕒 Personal History</h2></div>
+            <div id="history-container">
+                <p style="color:var(--muted)">Syncing Calculation History...</p>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="view-settings" class="content-view">
+            <div class="header"><h2>⚙️ CA Settings</h2></div>
+            <div class="glass-card" style="max-width:600px;">
+                <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" id="set-full-name" value="Rahul Sharma"></div>
+                <div class="form-group"><label class="form-label">Member ID (ICAI)</label><input type="text" class="form-input" value="123456" disabled style="opacity:0.6;"></div>
+                <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Smart AI Suggestions</span>
+                    <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                </div>
+                <button class="calc-btn" style="margin-top:24px; width:100%;" onclick="saveSettings()">Save Preferences</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="addClientModal"><div class="modal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:24px;"><h2>Add Client</h2><button onclick="closeModal('addClientModal')" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.5rem;">&times;</button></div>
+        <form id="addClientForm">
+            <div class="form-group"><label class="form-label">Name</label><input type="text" class="form-input" id="clientName" required></div>
+            <div class="form-group"><label class="form-label">PAN</label><input type="text" class="form-input" id="clientPan" required maxlength="10"></div>
+            <div class="form-group"><label class="form-label">Entity</label><select class="form-input" id="clientType"><option>Individual</option><option>Company</option><option>HUF</option></select></div>
+            <button class="calc-btn" style="width:100%;">Save</button>
+        </form>
+    </div></div>
+
+    <div class="modal-overlay" id="viewClientModal"><div class="modal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:24px;"><h2>Client Details</h2><button onclick="closeModal('viewClientModal')" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.5rem;">&times;</button></div>
+        <div id="view-details-content" style="background:rgba(255,255,255,0.03); padding:20px; border-radius:12px; margin-bottom:24px;"></div>
+        <button class="calc-btn" style="width:100%;" onclick="accessClientPortal()">Access Client Portal</button>
+    </div></div>
+
+    <script>
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.content-view');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                navItems.forEach(ni => ni.classList.remove('active')); item.classList.add('active');
+                views.forEach(v => { v.classList.remove('active'); if(v.id === target) v.classList.add('active'); });
+                if(target === 'view-history') fetchHistory();
+            });
+        });
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        let currentClient = {};
+        function bindViewButtons() {
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const tr = e.target.closest('tr');
+                    currentClient = { name: tr.cells[0].innerText, pan: tr.cells[1].innerText, type: tr.cells[2].innerText };
+                    document.getElementById('view-details-content').innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">Name</span><span>${currentClient.name}</span></div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--muted)">PAN</span><span>${currentClient.pan}</span></div>
+                        <div style="display:flex; justify-content:space-between;"><span style="color:var(--muted)">Entity</span><span>${currentClient.type}</span></div>
+                    `;
+                    openModal('viewClientModal');
+                };
+            });
+        }
+        bindViewButtons();
+
+        function accessClientPortal() {
+            const t = currentClient.type.toLowerCase();
+            window.location.href = t.includes('company') ? 'company.html' : (t.includes('huf') ? 'huf.html' : 'individual.html');
+        }
+
+        // Invest & History
+        const investAssets = [{ id: 'RELIANCE', name: 'Reliance', price: 2985 },{ id: 'TCS', name: 'TCS', price: 4120 }];
+        let investState = { walletBalance: 1000000, holdings: {} };
+        function renderMarkets() {
+            document.getElementById('market-table-body').innerHTML = investAssets.map(a => `<tr><td>${a.name}</td><td>₹${a.price}</td><td>${investState.holdings[a.id]||0}</td><td><button class="calc-btn btn-outline" style="padding:4px 12px;" onclick="buyStock('${a.id}')">Buy</button></td></tr>`).join('');
+            document.getElementById('wallet-balance-display').textContent = '₹' + investState.walletBalance.toLocaleString();
+        }
+        window.buyStock = (id) => { const a = investAssets.find(x=>x.id===id); if(investState.walletBalance>=a.price) { investState.walletBalance-=a.price; investState.holdings[id]=(investState.holdings[id]||0)+1; renderMarkets(); } };
+
+        async function fetchHistory() {
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}'); if(!user.pan) return;
+            try {
+                const res = await fetch(`/api/tax-history?pan=${user.pan}`); const data = await res.json();
+                if(data.success) {
+                    const c = document.getElementById('history-container');
+                    if(data.data.length === 0) { c.innerHTML = '<p style="color:var(--muted)">No history.</p>'; return; }
+                    c.innerHTML = data.data.map(r => `<div class="glass-card" style="display:flex; justify-content:space-between; padding:20px;"><div>FY ${r.financial_year}</div><div style="font-weight:800; color:var(--cyan)">₹${r.total_tax.toLocaleString()}</div></div>`).join('');
+                }
+            } catch(e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMarkets();
+            const user = JSON.parse(localStorage.getItem('fintax_user') || '{}');
+            if(user.pan) {
+                document.getElementById('ca-name').textContent = user.name || 'CA Rahul Sharma';
+                document.getElementById('ca-pan').textContent = 'PAN: ' + user.pan;
+                document.getElementById('ca-personal-pan').textContent = user.pan;
+            }
+        });
+        function logout() {
+            localStorage.removeItem('fintax_user');
+            localStorage.removeItem('fintax_invest');
+            window.location.href = 'landing.html';
+        }
+    </script>
+</body>
+</html>
