@@ -41,4 +41,4 @@ See `schema.sql` for structure details.
    ```bash
    python app.py
    ```
-   Navigate to `http://127.0.0.1:5000/landing.html` to enter the portal securely.
+   Navigate to `http://127.0.0.1:5000/landing.html` to enter the portal securely
